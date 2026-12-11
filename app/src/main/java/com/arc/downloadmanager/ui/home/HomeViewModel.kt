@@ -296,6 +296,11 @@ class HomeViewModel
             sort.value = value
         }
 
+        /** Persists the Home view-mode switch so "Compact rows" and this screen agree. */
+        fun setCompactRows(value: Boolean) {
+            viewModelScope.launch { settingsRepository.setCompactRows(value) }
+        }
+
         // Selection ------------------------------------------------------------
 
         fun toggleSelected(id: String) {

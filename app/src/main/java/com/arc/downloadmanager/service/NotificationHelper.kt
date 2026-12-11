@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import com.arc.downloadmanager.MainActivity
 import com.arc.downloadmanager.R
 import com.arc.downloadmanager.data.db.DownloadEntity
+import com.arc.downloadmanager.domain.model.DownloadStatus
 import com.arc.downloadmanager.util.Format
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -58,12 +59,8 @@ class NotificationHelper
                 PackageManager.PERMISSION_GRANTED
 
         fun aggregateNotification(
-            activeCount: Int,
-            downloadedBytes: Long,
-            totalBytes: Long,
-            speedBps: Long,
             activeTasks: List<DownloadEntity>,
-            anyActive: Boolean,
+            speedBps: Long,
         ): Notification {
             val contentIntent =
                 PendingIntent.getActivity(
@@ -72,13 +69,25 @@ class NotificationHelper
                     Intent(context, MainActivity::class.java),
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 )
-            val progress = if (totalBytes > 0) (downloadedBytes * 100 / totalBytes).toInt().coerceIn(0, 100) else 0
+            // Tasks currently moving bytes; MERGING/VERIFYING/PAUSING are "finishing" — they
+            // have no speed, so the title must not claim "0 B/s" nor offer pause/resume.
+            val transferring =
+                activeTasks.filter {
+                    it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.CONNECTING
+                }
+            val downloaded = transferring.sumOf { it.downloadedBytes }
+            val total = transferring.sumOf { it.totalBytes.coerceAtLeast(0) }
+            val progress = if (total > 0) (downloaded * 100 / total).toInt().coerceIn(0, 100) else 0
             val title =
-                context.getString(
-                    R.string.notif_title_active,
-                    activeCount,
-                    Format.speed(context, speedBps),
-                )
+                if (transferring.isNotEmpty()) {
+                    context.getString(
+                        R.string.notif_title_active,
+                        activeTasks.size,
+                        Format.speed(context, speedBps),
+                    )
+                } else {
+                    context.getString(R.string.notif_title_finishing, activeTasks.size)
+                }
             val builder =
                 NotificationCompat.Builder(context, CHANNEL_DOWNLOADS)
                     .setSmallIcon(R.drawable.ic_notification)
@@ -87,7 +96,7 @@ class NotificationHelper
                     .setOngoing(true)
                     .setSilent(true)
                     .setContentIntent(contentIntent)
-                    .setProgress(100, progress, totalBytes <= 0)
+                    .setProgress(100, progress, transferring.isEmpty() || total <= 0)
                     .setCategory(NotificationCompat.CATEGORY_PROGRESS)
 
             val inbox = NotificationCompat.InboxStyle()
@@ -98,10 +107,10 @@ class NotificationHelper
             if (activeTasks.size > 3) inbox.addLine("+${activeTasks.size - 3} more")
             builder.setStyle(inbox)
 
-            if (anyActive) {
+            // Pause/Resume only makes sense while bytes are actually flowing; during the
+            // finalizing phase the only meaningful action is cancel.
+            if (transferring.isNotEmpty()) {
                 builder.addAction(buildAction(DownloadService.ACTION_PAUSE_ALL, context.getString(R.string.notif_pause_all)))
-            } else {
-                builder.addAction(buildAction(DownloadService.ACTION_RESUME_ALL, context.getString(R.string.notif_resume_all)))
             }
             builder.addAction(buildAction(DownloadService.ACTION_CANCEL_ALL, context.getString(R.string.notif_cancel_all)))
             return builder.build()
@@ -121,9 +130,9 @@ class NotificationHelper
                 )
             val icon =
                 when (action) {
-                    DownloadService.ACTION_PAUSE_ALL -> android.R.drawable.ic_media_pause
-                    DownloadService.ACTION_RESUME_ALL -> android.R.drawable.ic_media_play
-                    else -> android.R.drawable.ic_menu_close_clear_cancel
+                    DownloadService.ACTION_PAUSE_ALL -> R.drawable.ic_stat_pause
+                    DownloadService.ACTION_RESUME_ALL -> R.drawable.ic_stat_play
+                    else -> R.drawable.ic_stat_cancel
                 }
             return NotificationCompat.Action.Builder(icon, label, pending).build()
         }
@@ -135,6 +144,11 @@ class NotificationHelper
 
         fun cancelAggregate() {
             notificationManager.cancel(NOTIF_AGGREGATE_ID)
+        }
+
+        /** Dismisses a task's terminal notification (deleted task, retry, restart, conflict resolve). */
+        fun cancelStatus(notificationId: Int) {
+            notificationManager.cancel(notificationId)
         }
 
         fun postCompleted(entity: DownloadEntity) {

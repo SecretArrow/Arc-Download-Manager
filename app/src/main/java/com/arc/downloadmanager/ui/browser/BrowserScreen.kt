@@ -8,6 +8,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,21 +24,21 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.BookmarkBorder
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Stop
-import androidx.compose.material.icons.filled.Tab
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Stop
+import androidx.compose.material.icons.outlined.Tab
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
@@ -72,6 +73,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arc.downloadmanager.R
 import com.arc.downloadmanager.engine.CookieScopePolicy
+import com.arc.downloadmanager.util.FileIntents
 
 @Composable
 fun BrowserScreen(viewModel: BrowserViewModel = hiltViewModel()) {
@@ -138,7 +140,7 @@ fun BrowserScreen(viewModel: BrowserViewModel = hiltViewModel()) {
             ) {
                 IconButton(onClick = { showTabs = true }) {
                     BadgedBox(badge = { Badge { Text(tabs.size.toString()) } }) {
-                        Icon(Icons.Filled.Tab, contentDescription = stringResource(R.string.browser_tabs))
+                        Icon(Icons.Outlined.Tab, contentDescription = stringResource(R.string.browser_tabs))
                     }
                 }
                 OutlinedTextField(
@@ -148,7 +150,7 @@ fun BrowserScreen(viewModel: BrowserViewModel = hiltViewModel()) {
                     singleLine = true,
                     leadingIcon = {
                         Icon(
-                            if (address.startsWith("https")) Icons.Filled.Lock else Icons.Filled.LockOpen,
+                            if (address.startsWith("https")) Icons.Outlined.Lock else Icons.Outlined.LockOpen,
                             contentDescription = null,
                         )
                     },
@@ -180,11 +182,11 @@ fun BrowserScreen(viewModel: BrowserViewModel = hiltViewModel()) {
                     }
                 }
                 IconButton(onClick = { viewModel.toggleBookmark(webViewRef?.url, webViewRef?.title) }) {
-                    Icon(Icons.Filled.BookmarkBorder, contentDescription = stringResource(R.string.browser_bookmarks))
+                    Icon(Icons.Outlined.BookmarkBorder, contentDescription = stringResource(R.string.browser_bookmarks))
                 }
                 Box {
                     IconButton(onClick = { menuOpen = true }) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.browser_menu))
+                        Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.browser_menu))
                     }
                     BrowserMenu(
                         expanded = menuOpen,
@@ -337,17 +339,17 @@ fun BrowserScreen(viewModel: BrowserViewModel = hiltViewModel()) {
                     Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = stringResource(R.string.action_forward))
                 }
                 IconButton(onClick = { if (loading) webViewRef?.stopLoading() else webViewRef?.reload() }) {
-                    Icon(if (loading) Icons.Filled.Stop else Icons.Filled.Refresh, contentDescription = stringResource(R.string.action_reload))
+                    Icon(if (loading) Icons.Outlined.Stop else Icons.Outlined.Refresh, contentDescription = stringResource(R.string.action_reload))
                 }
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { showBookmarks = true }) {
-                    Icon(Icons.Filled.Bookmark, contentDescription = stringResource(R.string.browser_bookmarks))
+                    Icon(Icons.Outlined.Bookmark, contentDescription = stringResource(R.string.browser_bookmarks))
                 }
                 IconButton(onClick = { showHistory = true }) {
-                    Icon(Icons.Filled.History, contentDescription = stringResource(R.string.browser_history))
+                    Icon(Icons.Outlined.History, contentDescription = stringResource(R.string.browser_history))
                 }
                 IconButton(onClick = { showTabs = true }) {
-                    Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.browser_new_tab))
+                    Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.browser_new_tab))
                 }
             }
         }
@@ -362,7 +364,7 @@ fun BrowserScreen(viewModel: BrowserViewModel = hiltViewModel()) {
                     TextButton(onClick = {
                         viewModel.newTab()
                         showTabs = false
-                    }) { Icon(Icons.Filled.Add, contentDescription = null) }
+                    }) { Icon(Icons.Outlined.Add, contentDescription = null) }
                     TextButton(onClick = {
                         viewModel.togglePrivate()
                     }) {
@@ -385,7 +387,7 @@ fun BrowserScreen(viewModel: BrowserViewModel = hiltViewModel()) {
                             )
                         }
                         IconButton(onClick = { viewModel.closeTab(tab.id) }) {
-                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.browser_close_tab))
+                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.browser_close_tab))
                         }
                     }
                 }
@@ -409,7 +411,7 @@ fun BrowserScreen(viewModel: BrowserViewModel = hiltViewModel()) {
                             modifier = Modifier.weight(1f),
                         ) { Text(bookmark.title, maxLines = 1) }
                         IconButton(onClick = { viewModel.deleteBookmark(bookmark.url) }) {
-                            Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.action_delete))
+                            Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.action_delete))
                         }
                     }
                 }
@@ -562,7 +564,7 @@ private fun MediaRow(
             )
         }
         IconButton(onClick = onDownload) {
-            Icon(Icons.Filled.Download, contentDescription = stringResource(R.string.media_add))
+            Icon(Icons.Outlined.Download, contentDescription = stringResource(R.string.media_add))
         }
     }
 }
@@ -578,8 +580,9 @@ private class ArcWebViewClient(
         val scheme = request.url.scheme?.lowercase() ?: ""
         if (scheme !in listOf("http", "https")) {
             // Let the system handle mailto:, intent:, market: etc.
-            runCatching {
-                view.context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, request.url))
+            val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, request.url)
+            if (FileIntents.launch(view.context, intent) == FileIntents.LaunchResult.NoApp) {
+                Toast.makeText(view.context, view.context.getString(R.string.open_no_app), Toast.LENGTH_SHORT).show()
             }
             return true
         }

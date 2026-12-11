@@ -52,6 +52,12 @@ inline (`sftp://user:pass@host/path`).
   Only when every attempt is exhausted is the task marked Failed — permanent errors (auth,
   page links, unsupported protocols) still fail fast. Sign-in-required tasks are never retried
   blindly.
+- **Auto-recovery on reconnect (v3.0)**: when the internet comes back, offline-parked tasks wake
+  and resume by themselves — even if Android killed the app while it waited (a WorkManager
+  worker with a connectivity constraint relaunches the engine). With auto-resume switched off,
+  network-lost tasks pause instead and carry the reason in the UI. Metered detection now uses
+  the platform's billing-aware flag, so the cellular speed limit applies on metered Wi-Fi
+  hotspots too.
 - **Robust starts**: connectivity is re-read live on every scheduler tick (and relaxed to the
   INTERNET capability instead of Android's lagging VALIDATED flag), so newly added tasks start
   immediately — no more stranded "waiting for network" until you toggle Wi-Fi.
@@ -62,6 +68,12 @@ inline (`sftp://user:pass@host/path`).
   instead of the misleading "Waiting for network".
 - **Share & paste (v2.3)**: "Share to Arc" from any app's share sheet plus a Paste & download
   quick action on Home; per-task User-Agent presets (Desktop/Android/iPhone/custom).
+- **Dependable notifications, no duplicates (v3.0)**: completion/failure alerts are derived from
+  real status transitions (never replayed from history), auto-dismiss when a task is deleted,
+  retried or resolved, and both alert types have their own Settings switch. The live progress
+  notification updates at most once per second, stays truthful while tasks merge/verify
+  ("Finishing…" instead of a fake "0 B/s"), and notification permission is asked for exactly
+  once — with a repair banner in Settings that deep-links to the system toggle.
 - **Filename collisions, one honest policy (v2.8)**: the Settings radio governs every collision —
   **Rename** (default) never destroys anything and silently saves "name (1).ext"; **Replace**
   overwrites the old artifact only after the new download actually finishes; **Skip** ignores
@@ -140,7 +152,8 @@ inline (`sftp://user:pass@host/path`).
 - **Modern Material 3 redesign (v2.0)**: brand-gradient hero card with glass stat chips and
   decorative depth, gradient progress bars on every download row, a premium About card with
   developer credit, icon-led settings sections, smooth tab transitions, a tighter editorial
-  type scale, dynamic color, dark/light themes, compact/detailed list modes, and an adaptive
+  type scale, dynamic color, a **System/Light/Dark theme switch** whose status-bar styling
+  follows the chosen mode (v3.0), compact/detailed list modes, and an adaptive
   layout (NavigationBar on phones, NavigationRail on tablets).
 - **Full task management**: edit a task's URL and filename (validated per protocol; URL changes
   discard partial progress safely), delete tasks with an optional "also delete the downloaded
@@ -155,12 +168,19 @@ inline (`sftp://user:pass@host/path`).
   input screens (browser address bar, add-download sheet) lift above the keyboard via IME insets.
 - Per-category accent colors — images, video, audio, documents, archives and apps each get a
   distinct icon + hue in the download list and file library (color always paired with an icon).
-- Branded launcher experience: adaptive icon with **monochrome (themed) layer** for Android 13+
-  Material You and a branded splash screen on Android 12+.
+- Branded launcher experience: the **“Arc Orbit” mark (v3.0)** — a bold ring with a download
+  arrow on a deep indigo-violet-pink gradient — ships as an adaptive icon with a
+  **monochrome (themed) layer** for Android 13+ Material You and a matching splash on Android 12+.
+- **One consistent icon language (v3.0)**: icon-only actions and menus use the outlined set,
+  labeled buttons use the filled set, and the notification/widget actions carry custom marks
+  that match — no more mixed filled/outlined styles on the same screen.
 - **Home-screen widget** with live queue status and pause/resume/add quick controls.
 - **Quick Settings tile** to pause or resume all downloads from the notification shade.
 - File library with categories (images, video, audio, documents, archives, apps), search,
   open/share/rename/delete.
+- **Unified, honest file opening (v3.0)**: every Open/Share path (detail screen, file library,
+  vault, browser links) shares one intent builder with the extension-derived MIME chain — and
+  tells you when no app can handle the file instead of silently doing nothing.
 - Files land in `Downloads/Arc` (MediaStore on Android 10+, legacy storage before that) or any
   SAF folder the user picks.
 - Duplicate detection with Skip / New copy / Replace choices.

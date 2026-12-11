@@ -91,12 +91,11 @@ class DownloadEngine
                 }
             }
             scope.launch {
-                // Per-network speed limits: metered (non-Wi-Fi) networks use the cellular
-                // limit when one is set, otherwise the all-networks limit applies. Published
-                // through the holder so RUNNING transfers pick it up on their next throttle
-                // check — no restart needed.
-                combine(settingsRepository.settings, networkMonitor.isOnWifi) { s, onWifi ->
-                    val metered = !onWifi
+                // Per-network speed limits: metered networks (platform-reported — cellular or a
+                // billed Wi-Fi hotspot) use the cellular limit when one is set, otherwise the
+                // all-networks limit applies. Published through the holder so RUNNING transfers
+                // pick it up on their next throttle check — no restart needed.
+                combine(settingsRepository.settings, networkMonitor.isMetered) { s, metered ->
                     if (metered) s.cellularLimitKBps.takeIf { it > 0 } ?: s.bandwidthLimitKBps else s.bandwidthLimitKBps
                 }.collect { speedLimitHolder.limitKBps = it }
             }
@@ -427,8 +426,14 @@ class DownloadEngine
         ): Boolean {
             val online = networkMonitor.isOnline.value
             if (!online) {
-                if (task.status != DownloadStatus.WAITING_NETWORK) {
-                    scope.launch { store.updateStatus(task.id, DownloadStatus.WAITING_NETWORK, null, null) }
+                // Auto-resume ON parks the task in WAITING_NETWORK (engine wakes it the moment
+                // connectivity returns). OFF respects the user's choice: PAUSED with the reason
+                // persisted, so the UI can explain why and nothing restarts by itself.
+                val target = if (settings.autoResume) DownloadStatus.WAITING_NETWORK else DownloadStatus.PAUSED
+                if (task.status != target) {
+                    scope.launch {
+                        store.updateStatus(task.id, target, DownloadError.NETWORK_UNAVAILABLE.name, null)
+                    }
                 }
                 return false
             }
@@ -551,6 +556,12 @@ class DownloadEngine
                 if (entity.status == DownloadStatus.WAITING_NETWORK) {
                     if (!online) return@forEach
                     if ((entity.wifiOnly || settings.wifiOnly) && !onWifi) return@forEach
+                    if (!settings.autoResume && entity.errorCode != DownloadError.WIFI_REQUIRED.name) {
+                        // Auto-resume was switched off after the task parked: keep it paused
+                        // (with the reason persisted) instead of restarting on reconnect.
+                        store.updateStatus(entity.id, DownloadStatus.PAUSED, DownloadError.NETWORK_UNAVAILABLE.name, null)
+                        return@forEach
+                    }
                 }
                 if (entity.status == DownloadStatus.WAITING_SCHEDULED) {
                     // The 15 s ticker re-checks the settings snapshot: wake only once the

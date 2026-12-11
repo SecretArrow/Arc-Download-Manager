@@ -1,41 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Open arc ring (brand "Arc"): 300 degree sweep, gap framing the arrow -->
+    <!-- "Arc Orbit" brand mark: a bold 252-degree ring opening at the bottom -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M67.5,30.6 A27,27 0 1 1 40.5,30.6"
+        android:pathData="M32.16,69.87 A27,27 0 1 1 75.84,69.87"
+        android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
-        android:strokeWidth="5.5">
-        <aapt:attr name="android:strokeColor">
-            <gradient
-                android:type="linear"
-                android:startX="0"
-                android:startY="0"
-                android:endX="108"
-                android:endY="108">
-                <item android:offset="0.0" android:color="#FF22D3EE" />
-                <item android:offset="1.0" android:color="#FFF0ABFC" />
-            </gradient>
-        </aapt:attr>
-    </path>
-    <!-- Download arrow dropping through the arc opening -->
+        android:strokeWidth="9" />
+    <!-- Download arrow dropping through the opening -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,39 L54,61.5 M45,52.5 L54,61.5 L63,52.5"
+        android:pathData="M54,42 L54,61.8 M45.3,53.6 L54,61.8 L62.7,53.6"
         android:strokeColor="#FFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="7.5" />
-    <!-- Tray -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M44,71 L64,71"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="7.5" />
+        android:strokeWidth="8.4" />
 </vector>

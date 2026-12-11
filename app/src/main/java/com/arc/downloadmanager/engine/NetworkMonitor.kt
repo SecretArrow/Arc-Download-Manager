@@ -43,7 +43,7 @@ class NetworkMonitor
         override val isOnWifi: StateFlow<Boolean> = _isOnWifi
 
         private val _isMetered = MutableStateFlow(true)
-        val isMetered: StateFlow<Boolean> = _isMetered
+        override val isMetered: StateFlow<Boolean> = _isMetered
 
         private val callback =
             object : ConnectivityManager.NetworkCallback() {
@@ -101,7 +101,10 @@ class NetworkMonitor
             val (online, wifi) = currentState()
             _isOnline.value = online
             _isOnWifi.value = wifi
-            _isMetered.value = !wifi
+            // Metered detection must come from the platform (billing-aware), not from the
+            // Wi-Fi transport: a metered Wi-Fi hotspot is cellular-billed, while VPNs over
+            // cellular can look like "not Wi-Fi". Drives the cellular speed limit only.
+            _isMetered.value = connectivityManager.isActiveNetworkMetered
         }
 
         @Suppress("DEPRECATION") // allNetworks: the cheapest way to see every known network

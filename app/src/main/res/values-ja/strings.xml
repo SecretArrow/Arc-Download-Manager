@@ -98,7 +98,6 @@
     <string name="details_retries">再試行回数</string>
     <string name="details_checksum">チェックサム（SHA-256）</string>
     <string name="details_error">エラー</string>
-    <string name="details_open_folder">フォルダを開く</string>
     <string name="details_added">追加日時</string>
     <string name="details_completed_at">完了日時</string>
     <string name="empty_state_title">何もありません</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">ダーク</string>
     <string name="settings_dynamic_color">ダイナミック カラー（Material You）</string>
     <string name="settings_compact_rows">コンパクトなダウンロード行</string>
+    <string name="settings_animations">インターフェースのアニメーション</string>
     <string name="settings_max_concurrent">同時ダウンロード数</string>
     <string name="settings_max_segments">ファイルあたりの最大接続数</string>
     <string name="settings_auto_segments">マルチパートを自動検出</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">失敗した試行は 30 秒ごとに再試行され、回数を超えると失敗としてマークされます</string>
     <string name="settings_retries">自動再試行回数</string>
     <string name="settings_notify_complete">完了通知</string>
+    <string name="settings_notify_failure">失敗通知</string>
+    <string name="settings_notifications_off">通知がオフになっています</string>
+    <string name="settings_notifications_off_hint">Arc はダウンロードの進行状況やアラートを表示できません。システム設定で Arc の通知を許可してください。</string>
+    <string name="settings_notifications_open">システム設定を開く</string>
     <string name="settings_bandwidth_limit">速度制限（KB/s、0 = 無制限）</string>
     <string name="settings_connect_timeout">接続タイムアウト（秒）</string>
     <string name="settings_read_timeout">読み取りタイムアウト（秒）</string>
     <string name="settings_default_destination">デフォルトの保存先</string>
     <string name="settings_storage_usage">ストレージ使用状況</string>
-    <string name="settings_cleanup_temp">一時ファイルを削除</string>
     <string name="settings_sha256_after">完了後に SHA-256 を計算</string>
     <string name="settings_export_prefs">設定をエクスポート</string>
     <string name="settings_reset">設定をリセット</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">ステータス</string>
     <string name="notif_channel_status_desc">完了および失敗したダウンロード</string>
     <string name="notif_title_active">ダウンロード %1$d 件 • %2$s</string>
+    <string name="notif_title_finishing">ダウンロード %1$d 件を完了処理中…</string>
     <string name="notif_pause_all">すべて一時停止</string>
     <string name="notif_resume_all">すべて再開</string>
     <string name="notif_cancel_all">すべてキャンセル</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">残り約 %1$s</string>
     <string name="permission_notif_rationale">ダウンロードの進行状況と完了アラートを表示するには、Arc に通知権限が必要です。</string>
     <string name="segments_active">接続 %1$d/%2$d</string>
+    <string name="open_no_app">このファイルを開けるアプリがありません</string>
+    <string name="open_failed">ファイルを開けませんでした</string>
+    <string name="share_failed">ファイルを共有できませんでした</string>
+    <string name="file_not_found">ファイルが見つかりません</string>
     <string name="widget_status_idle">実行中のダウンロードはありません</string>
     <string name="widget_desc">一時停止/再開ボタン付きのダウンロード進行状況</string>
     <string name="tile_label">Arc Downloads</string>

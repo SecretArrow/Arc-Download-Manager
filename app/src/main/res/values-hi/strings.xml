@@ -98,7 +98,6 @@
     <string name="details_retries">पुनः प्रयास</string>
     <string name="details_checksum">चेकसम (SHA-256)</string>
     <string name="details_error">गड़बड़ी</string>
-    <string name="details_open_folder">फ़ोल्डर खोलें</string>
     <string name="details_added">जोड़ा गया</string>
     <string name="details_completed_at">पूरा हुआ</string>
     <string name="empty_state_title">अभी यहाँ कुछ नहीं</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">डार्क</string>
     <string name="settings_dynamic_color">डाइनैमिक कलर (Material You)</string>
     <string name="settings_compact_rows">कॉम्पैक्ट डाउनलोड पंक्तियाँ</string>
+    <string name="settings_animations">इंटरफ़ेस एनिमेशन</string>
     <string name="settings_max_concurrent">एक साथ डाउनलोड</string>
     <string name="settings_max_segments">प्रति फ़ाइल ज़्यादा से ज़्यादा कनेक्शन</string>
     <string name="settings_auto_segments">मल्टी-पार्ट अपने आप पहचानें</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">विफल कोशिशें हर 30 सेकंड में दोबारा आज़माई जाती हैं, और उसके बाद विफल मार्क की जाती हैं</string>
     <string name="settings_retries">अपने आप दोबारा कोशिश के प्रयास</string>
     <string name="settings_notify_complete">पूरा होने की सूचनाएँ</string>
+    <string name="settings_notify_failure">विफल होने की सूचनाएँ</string>
+    <string name="settings_notifications_off">सूचनाएँ बंद हैं</string>
+    <string name="settings_notifications_off_hint">Arc डाउनलोड की प्रगति या अलर्ट नहीं दिखा सकता। सिस्टम सेटिंग्स में जाकर Arc के लिए सूचनाएँ चालू करें।</string>
+    <string name="settings_notifications_open">सिस्टम सेटिंग्स खोलें</string>
     <string name="settings_bandwidth_limit">गति सीमा (KB/s, 0 = असीमित)</string>
     <string name="settings_connect_timeout">कनेक्शन टाइमआउट (सेकंड)</string>
     <string name="settings_read_timeout">रीड टाइमआउट (सेकंड)</string>
     <string name="settings_default_destination">डिफ़ॉल्ट गंतव्य</string>
     <string name="settings_storage_usage">स्टोरेज इस्तेमाल</string>
-    <string name="settings_cleanup_temp">अस्थायी फ़ाइलें साफ़ करें</string>
     <string name="settings_sha256_after">पूरा होने के बाद SHA-256 कैलकुलेट करें</string>
     <string name="settings_export_prefs">प्रेफ़रेंस एक्सपोर्ट करें</string>
     <string name="settings_reset">सेटिंग्स रीसेट करें</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">स्थिति</string>
     <string name="notif_channel_status_desc">पूरे और विफल डाउनलोड</string>
     <string name="notif_title_active">%1$d डाउनलोड \\u2022 %2$s</string>
+    <string name="notif_title_finishing">%1$d डाउनलोड पूरे हो रहे हैं…</string>
     <string name="notif_pause_all">सभी रोकें</string>
     <string name="notif_resume_all">सभी फिर से शुरू करें</string>
     <string name="notif_cancel_all">सभी रद्द करें</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">लगभग %1$s बाकी</string>
     <string name="permission_notif_rationale">डाउनलोड की प्रगति और पूरा होने के अलर्ट दिखाने के लिए Arc को सूचना की अनुमति चाहिए।</string>
     <string name="segments_active">%1$d कनेक्शन (कुल %2$d)</string>
+    <string name="open_no_app">कोई भी ऐप यह फ़ाइल नहीं खोल सकता</string>
+    <string name="open_failed">फ़ाइल नहीं खोली जा सकी</string>
+    <string name="share_failed">फ़ाइल साझा नहीं की जा सकी</string>
+    <string name="file_not_found">फ़ाइल नहीं मिली</string>
     <string name="widget_status_idle">कोई चालू डाउनलोड नहीं</string>
     <string name="widget_desc">रोकें/फिर से शुरू करें कंट्रोल के साथ डाउनलोड की प्रगति</string>
     <string name="tile_label">Arc Downloads</string>

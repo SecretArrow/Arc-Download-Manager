@@ -12,6 +12,7 @@ import com.arc.downloadmanager.data.settings.SettingsRepository
 import com.arc.downloadmanager.data.settings.ThemeMode
 import com.arc.downloadmanager.data.update.UpdateChecker
 import com.arc.downloadmanager.data.update.UpdateInfo
+import com.arc.downloadmanager.service.NotificationHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,6 +30,7 @@ class SettingsViewModel
         private val updateChecker: UpdateChecker,
         private val taskBackup: TaskBackup,
         private val downloadRepository: DownloadRepository,
+        private val notificationsHelper: NotificationHelper,
     ) : ViewModel() {
         val settings: StateFlow<EngineSettings> =
             settingsRepository.settings
@@ -61,6 +63,14 @@ class SettingsViewModel
         /** True right after the update APK has been queued as a regular download. */
         private val _updateQueued = MutableStateFlow(false)
         val updateQueued: StateFlow<Boolean> = _updateQueued.asStateFlow()
+
+        /** Mirrors the POST_NOTIFICATIONS grant so Settings can show a repair banner. */
+        private val _notificationsEnabled = MutableStateFlow(true)
+        val notificationsEnabled: StateFlow<Boolean> = _notificationsEnabled.asStateFlow()
+
+        fun refreshNotificationPermission() {
+            _notificationsEnabled.value = notificationsHelper.canNotify()
+        }
 
         /**
          * Enqueues the latest release APK as a regular download via the engine, using the
@@ -119,6 +129,8 @@ class SettingsViewModel
 
         fun setNotifyCompletion(value: Boolean) = launch { settingsRepository.setNotifyCompletion(value) }
 
+        fun setNotifyFailure(value: Boolean) = launch { settingsRepository.setNotifyFailure(value) }
+
         fun setRetries(value: Int) = launch { settingsRepository.setRetryAttempts(value) }
 
         fun setConnectTimeout(value: Int) = launch { settingsRepository.setConnectTimeout(value) }
@@ -152,8 +164,6 @@ class SettingsViewModel
         fun setPrivateDefault(value: Boolean) = launch { settingsRepository.setPrivateByDefault(value) }
 
         fun setComputeSha256(value: Boolean) = launch { settingsRepository.setComputeSha256(value) }
-
-        fun setAutoCleanup(value: Boolean) = launch { settingsRepository.setAutoCleanupTemp(value) }
 
         // Called with true only AFTER a successful biometric/device-credential
         // verification in the UI layer; false persists immediately.

@@ -98,7 +98,6 @@
     <string name="details_retries">Percubaan semula</string>
     <string name="details_checksum">Checksum (SHA-256)</string>
     <string name="details_error">Ralat</string>
-    <string name="details_open_folder">Buka folder</string>
     <string name="details_added">Ditambah</string>
     <string name="details_completed_at">Selesai</string>
     <string name="empty_state_title">Belum ada apa-apa di sini</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">Gelap</string>
     <string name="settings_dynamic_color">Warna dinamik (Material You)</string>
     <string name="settings_compact_rows">Baris muat turun padat</string>
+    <string name="settings_animations">Animasi antara muka</string>
     <string name="settings_max_concurrent">Muat turun serentak</string>
     <string name="settings_max_segments">Sambungan maks. bagi setiap fail</string>
     <string name="settings_auto_segments">Auto kenal pasti berbilang bahagian</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">Percubaan gagal dicuba semula setiap 30 s sebelum ditandakan sebagai gagal</string>
     <string name="settings_retries">Bilangan cuba semula automatik</string>
     <string name="settings_notify_complete">Pemberitahuan penyelesaian</string>
+    <string name="settings_notify_failure">Pemberitahuan kegagalan</string>
+    <string name="settings_notifications_off">Pemberitahuan dimatikan</string>
+    <string name="settings_notifications_off_hint">Arc tidak dapat menunjukkan kemajuan muat turun atau amaran. Benarkan pemberitahuan untuk Arc dalam tetapan sistem.</string>
+    <string name="settings_notifications_open">Buka tetapan sistem</string>
     <string name="settings_bandwidth_limit">Had kelajuan (KB/s, 0 = tanpa had)</string>
     <string name="settings_connect_timeout">Tamat masa sambungan (s)</string>
     <string name="settings_read_timeout">Tamat masa bacaan (s)</string>
     <string name="settings_default_destination">Destinasi lalai</string>
     <string name="settings_storage_usage">Penggunaan storan</string>
-    <string name="settings_cleanup_temp">Kosongkan fail sementara</string>
     <string name="settings_sha256_after">Kira SHA-256 selepas selesai</string>
     <string name="settings_export_prefs">Eksport keutamaan</string>
     <string name="settings_reset">Set semula tetapan</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">Status</string>
     <string name="notif_channel_status_desc">Muat turun selesai dan gagal</string>
     <string name="notif_title_active">%1$d muat turun • %2$s</string>
+    <string name="notif_title_finishing">Menyelesaikan %1$d muat turun…</string>
     <string name="notif_pause_all">Jeda semua</string>
     <string name="notif_resume_all">Sambung semua</string>
     <string name="notif_cancel_all">Batal semua</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">Kira-kira %1$s lagi</string>
     <string name="permission_notif_rationale">Arc memerlukan kebenaran pemberitahuan untuk menunjukkan kemajuan muat turun dan amaran penyelesaian.</string>
     <string name="segments_active">%1$d daripada %2$d sambungan</string>
+    <string name="open_no_app">Tiada aplikasi dapat membuka fail ini</string>
+    <string name="open_failed">Tidak dapat membuka fail</string>
+    <string name="share_failed">Tidak dapat berkongsi fail</string>
+    <string name="file_not_found">Fail tidak ditemui</string>
     <string name="widget_status_idle">Tiada muat turun aktif</string>
     <string name="widget_desc">Kemajuan muat turun dengan kawalan jeda/sambung</string>
     <string name="tile_label">Arc Downloads</string>

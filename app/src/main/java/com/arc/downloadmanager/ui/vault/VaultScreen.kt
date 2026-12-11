@@ -5,6 +5,7 @@ package com.arc.downloadmanager.ui.vault
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -24,17 +25,18 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.Fingerprint
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.LockOpen
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Fingerprint
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.SaveAlt
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
@@ -80,6 +82,7 @@ import com.arc.downloadmanager.ui.components.LockTile
 import com.arc.downloadmanager.ui.components.fileIcon
 import com.arc.downloadmanager.ui.components.showBiometricPrompt
 import com.arc.downloadmanager.ui.theme.categoryAccent
+import com.arc.downloadmanager.util.FileIntents
 import com.arc.downloadmanager.util.Format
 import java.text.DateFormat
 import java.util.Date
@@ -172,7 +175,7 @@ private fun VaultTopBar(
         actions = {
             if (!locked) {
                 IconButton(onClick = viewModel::lockNow) {
-                    Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.vault_lock_now))
+                    Icon(Icons.Outlined.Lock, contentDescription = stringResource(R.string.vault_lock_now))
                 }
                 OverflowMenu(viewModel)
             }
@@ -191,7 +194,7 @@ private fun OverflowMenu(viewModel: VaultViewModel) {
 
     Box {
         IconButton(onClick = { open = true }) {
-            Icon(Icons.Filled.MoreVert, contentDescription = null)
+            Icon(Icons.Outlined.MoreVert, contentDescription = null)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
@@ -200,7 +203,7 @@ private fun OverflowMenu(viewModel: VaultViewModel) {
                     open = false
                     changePassword = true
                 },
-                leadingIcon = { Icon(Icons.Filled.LockOpen, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Outlined.LockOpen, contentDescription = null) },
             )
             if (biometricAvailable) {
                 DropdownMenuItem(
@@ -229,7 +232,7 @@ private fun OverflowMenu(viewModel: VaultViewModel) {
                             }
                         }
                     },
-                    leadingIcon = { Icon(Icons.Filled.Fingerprint, contentDescription = null) },
+                    leadingIcon = { Icon(Icons.Outlined.Fingerprint, contentDescription = null) },
                 )
             }
             DropdownMenuItem(
@@ -238,7 +241,7 @@ private fun OverflowMenu(viewModel: VaultViewModel) {
                     open = false
                     autoLock = true
                 },
-                leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
             )
         }
     }
@@ -524,8 +527,16 @@ private fun VaultContent(
                         file = file,
                         onOpen = {
                             viewModel.openFile(file.id) { intent ->
-                                if (intent != null) {
-                                    runCatching { context.startActivity(intent) }
+                                if (intent == null) {
+                                    Toast.makeText(context, R.string.vault_open_failed, Toast.LENGTH_SHORT).show()
+                                    return@openFile
+                                }
+                                when (FileIntents.launch(context, intent)) {
+                                    FileIntents.LaunchResult.Ok -> Unit
+                                    FileIntents.LaunchResult.NoApp ->
+                                        Toast.makeText(context, R.string.open_no_app, Toast.LENGTH_SHORT).show()
+                                    FileIntents.LaunchResult.Failed ->
+                                        Toast.makeText(context, R.string.open_failed, Toast.LENGTH_SHORT).show()
                                 }
                             }
                         },
@@ -613,7 +624,7 @@ private fun VaultFileRow(
             }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Filled.MoreVert, contentDescription = null)
+                    Icon(Icons.Outlined.MoreVert, contentDescription = null)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
@@ -622,7 +633,7 @@ private fun VaultFileRow(
                             menuOpen = false
                             onOpen()
                         },
-                        leadingIcon = { Icon(Icons.Filled.OpenInNew, contentDescription = null) },
+                        leadingIcon = { Icon(Icons.Outlined.OpenInNew, contentDescription = null) },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.vault_item_export)) },
@@ -630,7 +641,7 @@ private fun VaultFileRow(
                             menuOpen = false
                             onExport()
                         },
-                        leadingIcon = { Icon(Icons.Filled.SaveAlt, contentDescription = null) },
+                        leadingIcon = { Icon(Icons.Outlined.SaveAlt, contentDescription = null) },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.action_rename)) },
@@ -639,7 +650,7 @@ private fun VaultFileRow(
                             onRename()
                         },
                         leadingIcon = {
-                            Icon(Icons.Filled.DriveFileRenameOutline, contentDescription = null)
+                            Icon(Icons.Outlined.Edit, contentDescription = null)
                         },
                     )
                     DropdownMenuItem(
@@ -648,7 +659,7 @@ private fun VaultFileRow(
                             menuOpen = false
                             onDelete()
                         },
-                        leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                        leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
                     )
                 }
             }
@@ -679,7 +690,7 @@ private fun PasswordField(
         trailingIcon = {
             IconButton(onClick = onToggleShow) {
                 Icon(
-                    if (show) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                    if (show) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
                     contentDescription = null,
                 )
             }

@@ -98,7 +98,6 @@
     <string name="details_retries">Повторы</string>
     <string name="details_checksum">Контрольная сумма (SHA-256)</string>
     <string name="details_error">Ошибка</string>
-    <string name="details_open_folder">Открыть папку</string>
     <string name="details_added">Добавлено</string>
     <string name="details_completed_at">Завершено</string>
     <string name="empty_state_title">Здесь пока ничего нет</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">Тёмная</string>
     <string name="settings_dynamic_color">Динамический цвет (Material You)</string>
     <string name="settings_compact_rows">Компактные строки загрузок</string>
+    <string name="settings_animations">Анимации интерфейса</string>
     <string name="settings_max_concurrent">Одновременных загрузок</string>
     <string name="settings_max_segments">Соединений на файл</string>
     <string name="settings_auto_segments">Автоопределение сегментов</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">Неудачные попытки повторяются каждые 30 с, прежде чем загрузка будет помечена как неудачная</string>
     <string name="settings_retries">Число автоповторов</string>
     <string name="settings_notify_complete">Уведомления о завершении</string>
+    <string name="settings_notify_failure">Уведомления о сбоях</string>
+    <string name="settings_notifications_off">Уведомления отключены</string>
+    <string name="settings_notifications_off_hint">Arc не может показывать прогресс загрузок или оповещения. Разрешите уведомления для Arc в настройках системы.</string>
+    <string name="settings_notifications_open">Открыть настройки системы</string>
     <string name="settings_bandwidth_limit">Ограничение скорости (КБ/с, 0 = без лимита)</string>
     <string name="settings_connect_timeout">Тайм-аут подключения (с)</string>
     <string name="settings_read_timeout">Тайм-аут чтения (с)</string>
     <string name="settings_default_destination">Папка по умолчанию</string>
     <string name="settings_storage_usage">Использование хранилища</string>
-    <string name="settings_cleanup_temp">Очистить временные файлы</string>
     <string name="settings_sha256_after">Вычислять SHA-256 после завершения</string>
     <string name="settings_export_prefs">Экспорт настроек</string>
     <string name="settings_reset">Сбросить настройки</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">Статус</string>
     <string name="notif_channel_status_desc">Завершённые и неудачные загрузки</string>
     <string name="notif_title_active">Загрузок: %1$d • %2$s</string>
+    <string name="notif_title_finishing">Завершение %1$d загрузок…</string>
     <string name="notif_pause_all">Пауза для всех</string>
     <string name="notif_resume_all">Продолжить все</string>
     <string name="notif_cancel_all">Отменить все</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">Осталось около %1$s</string>
     <string name="permission_notif_rationale">Arc нужны разрешения на уведомления, чтобы показывать прогресс загрузок и оповещения о завершении.</string>
     <string name="segments_active">%1$d из %2$d соединений</string>
+    <string name="open_no_app">Ни одно приложение не может открыть этот файл</string>
+    <string name="open_failed">Не удалось открыть файл</string>
+    <string name="share_failed">Не удалось поделиться файлом</string>
+    <string name="file_not_found">Файл не найден</string>
     <string name="widget_status_idle">Нет активных загрузок</string>
     <string name="widget_desc">Прогресс загрузки с паузой и продолжением</string>
     <string name="tile_label">Arc Downloads</string>

@@ -98,7 +98,6 @@
     <string name="details_retries">重試次數</string>
     <string name="details_checksum">驗證碼（SHA-256）</string>
     <string name="details_error">錯誤</string>
-    <string name="details_open_folder">開啟資料夾</string>
     <string name="details_added">新增時間</string>
     <string name="details_completed_at">完成時間</string>
     <string name="empty_state_title">這裡空無一物</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">深色</string>
     <string name="settings_dynamic_color">動態色彩（Material You）</string>
     <string name="settings_compact_rows">精簡下載列表</string>
+    <string name="settings_animations">介面動畫</string>
     <string name="settings_max_concurrent">同時下載數</string>
     <string name="settings_max_segments">每個檔案的最大連線數</string>
     <string name="settings_auto_segments">自動偵測多段下載</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">失敗的工作每 30 秒重試一次，超過次數後標記為失敗</string>
     <string name="settings_retries">自動重試次數</string>
     <string name="settings_notify_complete">完成通知</string>
+    <string name="settings_notify_failure">失敗通知</string>
+    <string name="settings_notifications_off">通知已關閉</string>
+    <string name="settings_notifications_off_hint">Arc 無法顯示下載進度或提醒。請在系統設定中為 Arc 開啟通知權限。</string>
+    <string name="settings_notifications_open">開啟系統設定</string>
     <string name="settings_bandwidth_limit">速度限制（KB/s，0 = 不限制）</string>
     <string name="settings_connect_timeout">連線逾時（秒）</string>
     <string name="settings_read_timeout">讀取逾時（秒）</string>
     <string name="settings_default_destination">預設儲存位置</string>
     <string name="settings_storage_usage">儲存空間使用情形</string>
-    <string name="settings_cleanup_temp">清理暫存檔</string>
     <string name="settings_sha256_after">完成後計算 SHA-256</string>
     <string name="settings_export_prefs">匯出偏好設定</string>
     <string name="settings_reset">重設設定</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">狀態</string>
     <string name="notif_channel_status_desc">已完成與失敗的下載</string>
     <string name="notif_title_active">%1$d 項下載中 • %2$s</string>
+    <string name="notif_title_finishing">正在完成 %1$d 項下載…</string>
     <string name="notif_pause_all">全部暫停</string>
     <string name="notif_resume_all">全部繼續</string>
     <string name="notif_cancel_all">全部取消</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">剩餘約 %1$s</string>
     <string name="permission_notif_rationale">Arc 需要通知權限，才能顯示下載進度和完成提醒。</string>
     <string name="segments_active">%1$d/%2$d 個連線</string>
+    <string name="open_no_app">沒有應用程式可以開啟這個檔案</string>
+    <string name="open_failed">無法開啟檔案</string>
+    <string name="share_failed">無法分享檔案</string>
+    <string name="file_not_found">找不到檔案</string>
     <string name="widget_status_idle">沒有進行中的下載</string>
     <string name="widget_desc">下載進度，支援暫停/繼續控制</string>
     <string name="tile_label">Arc Downloads</string>

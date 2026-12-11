@@ -8,6 +8,9 @@ interface ConnectivityView {
 
     val isOnWifi: StateFlow<Boolean>
 
+    /** Platform-reported metered state (cellular or a billed Wi-Fi hotspot). */
+    val isMetered: StateFlow<Boolean>
+
     /** Re-reads the live connectivity state and republishes it; a self-healing poll hook. */
     fun refreshNow()
 }

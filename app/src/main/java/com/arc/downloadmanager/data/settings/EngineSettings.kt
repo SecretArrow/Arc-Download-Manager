@@ -11,6 +11,8 @@ data class EngineSettings(
     val autoResume: Boolean = true,
     val autoRetry: Boolean = true,
     val notifyCompletion: Boolean = true,
+    /** Post a notification when a download fails (separate from the completion switch). */
+    val notifyFailure: Boolean = true,
     val retryAttempts: Int = 5,
     val connectTimeoutSec: Int = 15,
     val readTimeoutSec: Int = 30,
@@ -33,7 +35,6 @@ data class EngineSettings(
     val desktopModeDefault: Boolean = false,
     val privateByDefault: Boolean = false,
     val computeSha256: Boolean = false,
-    val autoCleanupTemp: Boolean = true,
     /**
      * Retired per-switch toggle, kept only as a legacy alias: users who enabled it keep the
      * silent "name (1).ext" behavior (OR-ed into [overwritePolicy] by [com.arc.downloadmanager.engine.CollisionPolicy]).

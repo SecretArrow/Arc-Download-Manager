@@ -7,7 +7,7 @@ import androidx.core.content.FileProvider
 import com.arc.downloadmanager.data.db.VaultFileDao
 import com.arc.downloadmanager.data.db.VaultFileEntity
 import com.arc.downloadmanager.data.repository.FileRepository
-import com.arc.downloadmanager.engine.FilenameDetector
+import com.arc.downloadmanager.util.FileIntents
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -359,10 +359,7 @@ class VaultRepository
                 dao.touchOpened(file.id, System.currentTimeMillis())
                 session.touch()
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", out)
-                Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(uri, FilenameDetector.guessMime(file.name) ?: file.mimeType ?: "*/*")
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                }
+                FileIntents.viewIntent(uri, file.name, file.mimeType)
             } catch (t: Throwable) {
                 session.wipeTempDir(dir)
                 null

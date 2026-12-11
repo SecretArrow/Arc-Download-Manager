@@ -37,19 +37,21 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.LibraryAdd
-import androidx.compose.material.icons.filled.Pause
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.SelectAll
-import androidx.compose.material.icons.filled.Sort
 import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.Unarchive
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.Pause
+import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.SelectAll
+import androidx.compose.material.icons.outlined.Sort
+import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.CircularProgressIndicator
@@ -121,6 +123,16 @@ fun HomeScreen(
     var showAdd by rememberSaveable { mutableStateOf(false) }
     var addSheetUrl by rememberSaveable { mutableStateOf("") }
     var viewMode by rememberSaveable { mutableIntStateOf(1) } // 0 compact, 1 detailed
+    // "Compact rows" in Settings is the persisted default for this screen's view switch:
+    // seed it once when settings arrive, then let the in-screen switch own the value (and
+    // write changes back so the choice survives restarts).
+    var viewModeSeeded by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(settings.compactRows) {
+        if (!viewModeSeeded) {
+            viewModeSeeded = true
+            viewMode = if (settings.compactRows) 0 else 1
+        }
+    }
     var showSearch by rememberSaveable { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showSortMenu by remember { mutableStateOf(false) }
@@ -176,7 +188,7 @@ fun HomeScreen(
                             if (!showSearch) viewModel.setQuery("")
                         }) {
                             Icon(
-                                if (showSearch) Icons.Filled.Close else Icons.Filled.Search,
+                                if (showSearch) Icons.Outlined.Close else Icons.Filled.Search,
                                 contentDescription = stringResource(R.string.search_hint),
                             )
                         }
@@ -187,7 +199,7 @@ fun HomeScreen(
                                     strokeWidth = 2.dp,
                                 )
                             } else {
-                                Icon(Icons.Filled.Pause, contentDescription = stringResource(R.string.notif_pause_all))
+                                Icon(Icons.Outlined.Pause, contentDescription = stringResource(R.string.notif_pause_all))
                             }
                         }
                         IconButton(onClick = viewModel::resumeAll, enabled = ui.bulkAction == null) {
@@ -197,7 +209,7 @@ fun HomeScreen(
                                     strokeWidth = 2.dp,
                                 )
                             } else {
-                                Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.notif_resume_all))
+                                Icon(Icons.Outlined.PlayArrow, contentDescription = stringResource(R.string.notif_resume_all))
                             }
                         }
                     },
@@ -341,7 +353,10 @@ fun HomeScreen(
                             modifier = Modifier.weight(1f),
                         )
                         if (!ui.inSelectionMode) {
-                            ViewModeSwitch(viewMode) { viewMode = it }
+                            ViewModeSwitch(viewMode) {
+                                viewMode = it
+                                viewModel.setCompactRows(it == 0)
+                            }
                         }
                     }
                 }
@@ -502,7 +517,7 @@ private fun SelectionTopBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onClose) {
-                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_clear_selection))
+                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_clear_selection))
             }
             Text(
                 text = stringResource(R.string.selection_count, count),
@@ -511,18 +526,18 @@ private fun SelectionTopBar(
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = onSelectAll) {
-                Icon(Icons.Filled.SelectAll, contentDescription = stringResource(R.string.action_select_all))
+                Icon(Icons.Outlined.SelectAll, contentDescription = stringResource(R.string.action_select_all))
             }
             IconButton(onClick = onArchive) {
                 Icon(
-                    if (archivedView) Icons.Filled.Unarchive else Icons.Filled.Archive,
+                    if (archivedView) Icons.Outlined.Unarchive else Icons.Outlined.Inventory2,
                     contentDescription =
                         stringResource(if (archivedView) R.string.action_unarchive else R.string.action_archive),
                 )
             }
             IconButton(onClick = onDelete) {
                 Icon(
-                    Icons.Filled.Delete,
+                    Icons.Outlined.Delete,
                     contentDescription = stringResource(R.string.action_delete),
                     tint = MaterialTheme.colorScheme.error,
                 )
@@ -546,7 +561,7 @@ private fun SearchField(
         trailingIcon = {
             if (value.isNotEmpty()) {
                 IconButton(onClick = { onValueChange("") }) {
-                    Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.action_clear))
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.action_clear))
                 }
             }
         },
@@ -605,7 +620,7 @@ private fun FilterRow(
         Box {
             IconButton(onClick = onOpenSortMenu, modifier = Modifier.size(36.dp)) {
                 Icon(
-                    Icons.Filled.Sort,
+                    Icons.Outlined.Sort,
                     contentDescription = stringResource(R.string.sort_by),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

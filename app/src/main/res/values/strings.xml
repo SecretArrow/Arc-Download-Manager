@@ -112,7 +112,6 @@
     <string name="details_retries">Retries</string>
     <string name="details_checksum">Checksum (SHA-256)</string>
     <string name="details_error">Error</string>
-    <string name="details_open_folder">Open folder</string>
     <string name="details_added">Added</string>
     <string name="details_completed_at">Completed</string>
     <string name="empty_state_title">Nothing here yet</string>
@@ -153,6 +152,7 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_dynamic_color">Dynamic color (Material You)</string>
     <string name="settings_compact_rows">Compact download rows</string>
+    <string name="settings_animations">Interface animations</string>
     <string name="settings_max_concurrent">Simultaneous downloads</string>
     <string name="settings_max_segments">Max connections per file</string>
     <string name="settings_auto_segments">Auto detect multi-part</string>
@@ -162,12 +162,15 @@
     <string name="settings_auto_retry_hint">Failed attempts are retried every 30 s before being marked as failed</string>
     <string name="settings_retries">Auto-retry attempts</string>
     <string name="settings_notify_complete">Completion notifications</string>
+    <string name="settings_notify_failure">Failure notifications</string>
+    <string name="settings_notifications_off">Notifications are turned off</string>
+    <string name="settings_notifications_off_hint">Arc can’t show download progress or alerts. Allow notifications for Arc in system settings.</string>
+    <string name="settings_notifications_open">Open system settings</string>
     <string name="settings_bandwidth_limit">Speed limit (KB/s, 0 = unlimited)</string>
     <string name="settings_connect_timeout">Connection timeout (s)</string>
     <string name="settings_read_timeout">Read timeout (s)</string>
     <string name="settings_default_destination">Default destination</string>
     <string name="settings_storage_usage">Storage usage</string>
-    <string name="settings_cleanup_temp">Clean up temporary files</string>
     <string name="settings_sha256_after">Calculate SHA-256 after completion</string>
     <string name="settings_export_prefs">Export preferences</string>
     <string name="settings_reset">Reset settings</string>
@@ -190,6 +193,7 @@
     <string name="notif_channel_status">Status</string>
     <string name="notif_channel_status_desc">Completed and failed downloads</string>
     <string name="notif_title_active">%1$d download(s) • %2$s</string>
+    <string name="notif_title_finishing">Finishing %1$d download(s)…</string>
     <string name="notif_pause_all">Pause all</string>
     <string name="notif_resume_all">Resume all</string>
     <string name="notif_cancel_all">Cancel all</string>
@@ -241,6 +245,12 @@
     <string name="eta_format">About %1$s left</string>
     <string name="permission_notif_rationale">Arc needs notification permission to show download progress and completion alerts.</string>
     <string name="segments_active">%1$d of %2$d connections</string>
+
+    <!-- Opening / sharing downloaded files with other apps -->
+    <string name="open_no_app">No app can open this file</string>
+    <string name="open_failed">Couldn’t open the file</string>
+    <string name="share_failed">Couldn’t share the file</string>
+    <string name="file_not_found">File not found</string>
 
     <!-- Widget & Quick Settings tile -->
     <string name="widget_status_idle">No active downloads</string>

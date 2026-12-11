@@ -5,9 +5,9 @@ Outputs:
   store/icon-512.png          512x512 full-bleed square (Play listing icon)
   store/feature-graphic.png   1024x500 banner (Play feature graphic / README hero)
 
-Brand tokens mirror the launcher vectors:
-  res/drawable/ic_launcher_background.xml  (indigo -> violet -> fuchsia diagonal)
-  res/drawable/ic_launcher_foreground.xml  (cyan -> fuchsia arc ring + white arrow)
+Brand tokens mirror the launcher vectors ("Arc Orbit" mark, v3.0):
+  res/drawable/ic_launcher_background.xml  (deep indigo -> violet -> pink diagonal)
+  res/drawable/ic_launcher_foreground.xml  (white 252-degree ring + white download arrow)
 
 Run: python3 tools/gen_play_assets.py
 """
@@ -21,30 +21,20 @@ OUT = Path(__file__).resolve().parent.parent / "store"
 SS = 4  # supersample factor for anti-aliasing
 
 # Brand tokens — must mirror res/drawable/ic_launcher_background.xml
-BG_STOPS = [(0.0, (0x4F, 0x46, 0xE5)), (0.55, (0x7C, 0x3A, 0xED)), (1.0, (0xC0, 0x26, 0xD3))]
-RING_STOPS = [(0.0, (0x22, 0xD3, 0xEE)), (1.0, (0xF0, 0xAB, 0xFC))]
+BG_STOPS = [(0.0, (0x31, 0x2E, 0x81)), (0.55, (0x6D, 0x28, 0xD9)), (1.0, (0xDB, 0x27, 0x77))]
 WHITE = (255, 255, 255)
 
 # Logo geometry — must mirror res/drawable/ic_launcher_foreground.xml (108 viewport)
 VP = 108.0
 CX = CY = 54.0
 RING_R = 27.0
-RING_W = 5.5
-GAP = (240.0, 300.0)  # opening centered at top (270 deg, y-down clockwise)
-ARROW_W = 7.5
-SHAFT = ((54, 39.0), (54, 61.5))
-CHEV = ((45, 52.5), (54, 61.5), (63, 52.5))
-TRAY = ((44, 71.0), (64, 71.0))
-
-
-def lerp_stops(stops, t):
-    t = max(0.0, min(1.0, t))
-    for i in range(len(stops) - 1):
-        (t0, c0), (t1, c1) = stops[i], stops[i + 1]
-        if t0 <= t <= t1:
-            f = 0 if t1 == t0 else (t - t0) / (t1 - t0)
-            return tuple(int(round(a + (b - a) * f)) for a, b in zip(c0, c1))
-    return stops[-1][1]
+RING_W = 9.0
+# Ring terminals at math angles 216 / 324 degrees -> PIL screen angles 144 / 36
+# (108-degree opening centered at the bottom; visible arc 252 degrees through the top)
+RING_ARC = (144.0, 396.0)
+ARROW_W = 8.4
+SHAFT = ((54, 42.0), (54, 61.8))
+CHEV = ((45.3, 53.6), (54, 61.8), (62.7, 53.6))
 
 
 def diagonal_gradient(size, stops):
@@ -61,16 +51,9 @@ def diagonal_gradient(size, stops):
 
 
 def draw_logo(canvas, ox, oy, s):
-    """Draw the Arc brand mark (108-viewport geometry) scaled by s and offset by (ox, oy).
-
-    Ring colors follow the same diagonal gradient as the vector foreground.
-    """
+    """Draw the "Arc Orbit" mark (108-viewport geometry) scaled by s and offset by (ox, oy)."""
     def P(x, y):
         return (ox + x * s, oy + y * s)
-
-    def ring_color(x, y):
-        # logo-local gradient param, same axis as the 108-viewport vector
-        return lerp_stops(RING_STOPS, (x + y) / (2.0 * VP))
 
     d = ImageDraw.Draw(canvas)
 
@@ -83,23 +66,20 @@ def draw_logo(canvas, ox, oy, s):
         for p in (p1, p2):
             cap(p, width / 2.0, color)
 
-    # Arc ring: 300-degree sweep with a 60-degree opening at the top, gradient stroke
-    r_half = RING_W / 2.0
-    a0, a1 = GAP[1], GAP[0] + 360.0  # clockwise from 300 deg through 0 to 240 deg
-    a = a0
-    while a <= a1:
-        rad = math.radians(a)
-        x = CX + RING_R * math.cos(rad)
-        y = CY + RING_R * math.sin(rad)
-        cap((P(x, y)), r_half, ring_color(x, y))
-        a += 0.25
+    # Solid white ring: 252-degree sweep, opening at the bottom, round caps
+    d.arc(
+        [P(CX - RING_R, CY - RING_R)[0], P(CX - RING_R, CY - RING_R)[1],
+         P(CX + RING_R, CY + RING_R)[0], P(CX + RING_R, CY + RING_R)[1]],
+        RING_ARC[0], RING_ARC[1], fill=WHITE, width=max(1, int(round(RING_W * s))),
+    )
+    for ang in (216.0, 324.0):  # round the ring terminals
+        rad = math.radians(ang)
+        cap(P(CX + RING_R * math.cos(rad), CY - RING_R * math.sin(rad)), RING_W / 2.0, WHITE)
 
-    # Download arrow + tray (white)
-    stroke = ARROW_W
-    seg(P(*SHAFT[0]), P(*SHAFT[1]), stroke, WHITE)
-    seg(P(*CHEV[0]), P(*CHEV[1]), stroke, WHITE)
-    seg(P(*CHEV[1]), P(*CHEV[2]), stroke, WHITE)
-    seg(P(*TRAY[0]), P(*TRAY[1]), stroke, WHITE)
+    # Download arrow (white)
+    seg(P(*SHAFT[0]), P(*SHAFT[1]), ARROW_W, WHITE)
+    seg(P(*CHEV[0]), P(*CHEV[1]), ARROW_W, WHITE)
+    seg(P(*CHEV[1]), P(*CHEV[2]), ARROW_W, WHITE)
 
 
 def load_font(size):
@@ -133,9 +113,9 @@ def make_feature_graphic():
                200, 340, fill=(255, 255, 255, 38), width=3 * SS)
     img = Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
     d = ImageDraw.Draw(img)
-    # Brand mark: glyph box spans ~24..84 of the 108 viewport -> 0.50*h tall,
-    # offset so the ring's right edge clears the text block
-    s = 0.50 * h / 60.0
+    # Brand mark: the ring spans x 22.5..85.5 of the 108 viewport (outer diameter 63)
+    # -> scale so the mark is 0.46*h tall; its right edge must clear the text block.
+    s = 0.46 * h / 63.0
     draw_logo(img, ox=w * 0.035, oy=h / 2 - 54 * s, s=s)
 
     title_font = load_font(64 * SS)

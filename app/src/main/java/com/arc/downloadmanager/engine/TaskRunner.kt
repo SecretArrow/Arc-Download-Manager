@@ -1482,7 +1482,15 @@ class TaskRunner
                                 // they resume when the user opens the app (foreground resets the timer).
                                 PauseReason.QUOTA -> DownloadStatus.PAUSED
                             }
-                        store.updateStatus(id, status, null, null)
+                        // With auto-resume off, persist WHY the task paused so the UI can say
+                        // "Paused — no network connection" instead of a bare "Paused".
+                        val errorCode =
+                            if (status == DownloadStatus.PAUSED && outcome.reason == PauseReason.NO_NETWORK) {
+                                DownloadError.NETWORK_UNAVAILABLE.name
+                            } else {
+                                null
+                            }
+                        store.updateStatus(id, status, errorCode, null)
                     }
                 }
                 is TaskOutcome.Canceled -> if (entity.status != DownloadStatus.CANCELED) markCanceled(entity)
@@ -1516,7 +1524,13 @@ class TaskRunner
                         store.updateStatus(id, DownloadStatus.FAILED, outcome.error.name, outcome.message)
                     }
                 }
-                DownloadError.NETWORK_UNAVAILABLE -> store.updateStatus(id, DownloadStatus.WAITING_NETWORK, null, null)
+                DownloadError.NETWORK_UNAVAILABLE ->
+                    store.updateStatus(
+                        id,
+                        if (settings.autoResume) DownloadStatus.WAITING_NETWORK else DownloadStatus.PAUSED,
+                        DownloadError.NETWORK_UNAVAILABLE.name,
+                        null,
+                    )
                 DownloadError.RATE_LIMITED -> {
                     if (settings.autoRetry && entity.retryCount < settings.retryAttempts) {
                         store.incrementRetry(id)

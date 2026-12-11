@@ -2,7 +2,7 @@
 
 package com.arc.downloadmanager.ui.files
 
-import android.content.Intent
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,13 +17,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.DriveFileRenameOutline
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -54,6 +54,7 @@ import com.arc.downloadmanager.data.repository.FileCategory
 import com.arc.downloadmanager.data.repository.FileItem
 import com.arc.downloadmanager.ui.components.fileIcon
 import com.arc.downloadmanager.ui.theme.categoryAccent
+import com.arc.downloadmanager.util.FileIntents
 import com.arc.downloadmanager.util.Format
 
 @Composable
@@ -73,7 +74,7 @@ fun FilesScreen(
                 title = { Text(stringResource(R.string.nav_files)) },
                 actions = {
                     IconButton(onClick = viewModel::refresh) {
-                        Icon(Icons.Filled.Refresh, contentDescription = null)
+                        Icon(Icons.Outlined.Refresh, contentDescription = null)
                     }
                 },
             )
@@ -148,13 +149,25 @@ fun FilesScreen(
             } else {
                 LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp)) {
                     items(visible, key = { it.uri }) { item ->
+                        fun launchFeedback(
+                            result: FileIntents.LaunchResult,
+                            fallbackRes: Int,
+                        ) {
+                            val res =
+                                when (result) {
+                                    FileIntents.LaunchResult.Ok -> return
+                                    FileIntents.LaunchResult.NoApp -> R.string.open_no_app
+                                    FileIntents.LaunchResult.Failed -> fallbackRes
+                                }
+                            Toast.makeText(context, res, Toast.LENGTH_SHORT).show()
+                        }
                         FileRow(
                             item = item,
                             onOpen = {
-                                runCatching { context.startActivity(viewModel.openIntent(item)) }
+                                viewModel.open(item) { launchFeedback(it, R.string.file_not_found) }
                             },
                             onShare = {
-                                runCatching { context.startActivity(Intent.createChooser(viewModel.shareIntent(item), null)) }
+                                viewModel.share(item) { launchFeedback(it, R.string.share_failed) }
                             },
                             onDelete = { viewModel.delete(item) },
                             onRename = { newName -> viewModel.rename(item, newName) { } },
@@ -218,11 +231,11 @@ private fun FileRow(
                 )
             }
             IconButton(onClick = onShare) {
-                Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.action_share))
+                Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.action_share))
             }
             Box {
                 IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Filled.MoreVert, contentDescription = null)
+                    Icon(Icons.Outlined.MoreVert, contentDescription = null)
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
@@ -231,7 +244,7 @@ private fun FileRow(
                             menuOpen = false
                             onSaveToVault()
                         },
-                        leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null) },
+                        leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.action_rename)) },
@@ -239,7 +252,7 @@ private fun FileRow(
                             menuOpen = false
                             renaming = true
                         },
-                        leadingIcon = { Icon(Icons.Filled.DriveFileRenameOutline, contentDescription = null) },
+                        leadingIcon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
                     )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.action_delete)) },
@@ -247,7 +260,7 @@ private fun FileRow(
                             menuOpen = false
                             onDelete()
                         },
-                        leadingIcon = { Icon(Icons.Filled.Delete, contentDescription = null) },
+                        leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null) },
                     )
                 }
             }

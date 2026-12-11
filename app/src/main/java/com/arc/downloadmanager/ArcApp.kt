@@ -6,6 +6,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.Configuration
 import com.arc.downloadmanager.data.vault.VaultSession
 import com.arc.downloadmanager.engine.DownloadEngine
+import com.arc.downloadmanager.service.DownloadAnnouncer
 import com.arc.downloadmanager.service.DownloadServiceController
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -24,10 +25,14 @@ class ArcApp : Application(), Configuration.Provider {
     @Inject
     lateinit var vaultSession: VaultSession
 
+    @Inject
+    lateinit var downloadAnnouncer: DownloadAnnouncer
+
     override fun onCreate() {
         super.onCreate()
         engine.start()
         serviceController.startObserving()
+        downloadAnnouncer.start()
         vaultSession.attach(ProcessLifecycleOwner.get())
     }
 

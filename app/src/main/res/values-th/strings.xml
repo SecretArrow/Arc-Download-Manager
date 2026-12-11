@@ -98,7 +98,6 @@
     <string name="details_retries">จำนวนครั้งที่ลองใหม่</string>
     <string name="details_checksum">เช็คซัม (SHA-256)</string>
     <string name="details_error">ข้อผิดพลาด</string>
-    <string name="details_open_folder">เปิดโฟลเดอร์</string>
     <string name="details_added">เพิ่มเมื่อ</string>
     <string name="details_completed_at">เสร็จสิ้นเมื่อ</string>
     <string name="empty_state_title">ยังไม่มีอะไรที่นี่</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">มืด</string>
     <string name="settings_dynamic_color">สีแบบไดนามิก (Material You)</string>
     <string name="settings_compact_rows">แถวการดาวน์โหลดแบบกะทัดรัด</string>
+    <string name="settings_animations">แอนิเมชันของอินเทอร์เฟซ</string>
     <string name="settings_max_concurrent">การดาวน์โหลดพร้อมกัน</string>
     <string name="settings_max_segments">การเชื่อมต่อสูงสุดต่อไฟล์</string>
     <string name="settings_auto_segments">ตรวจจับไฟล์หลายส่วนอัตโนมัติ</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">รายการที่ล้มเหลวจะถูกลองใหม่ทุก 30 วินาทีก่อนทำเครื่องหมายว่าล้มเหลว</string>
     <string name="settings_retries">จำนวนครั้งที่ลองใหม่อัตโนมัติ</string>
     <string name="settings_notify_complete">การแจ้งเตือนเมื่อเสร็จสิ้น</string>
+    <string name="settings_notify_failure">การแจ้งเตือนเมื่อล้มเหลว</string>
+    <string name="settings_notifications_off">การแจ้งเตือนถูกปิดอยู่</string>
+    <string name="settings_notifications_off_hint">Arc แสดงความคืบหน้าหรือการแจ้งเตือนการดาวน์โหลดไม่ได้ โปรดอนุญาตการแจ้งเตือนสำหรับ Arc ในการตั้งค่าระบบ</string>
+    <string name="settings_notifications_open">เปิดการตั้งค่าระบบ</string>
     <string name="settings_bandwidth_limit">จำกัดความเร็ว (KB/s, 0 = ไม่จำกัด)</string>
     <string name="settings_connect_timeout">หมดเวลาเชื่อมต่อ (วินาที)</string>
     <string name="settings_read_timeout">หมดเวลาอ่าน (วินาที)</string>
     <string name="settings_default_destination">ปลายทางเริ่มต้น</string>
     <string name="settings_storage_usage">การใช้พื้นที่จัดเก็บ</string>
-    <string name="settings_cleanup_temp">ล้างไฟล์ชั่วคราว</string>
     <string name="settings_sha256_after">คำนวณ SHA-256 หลังเสร็จสิ้น</string>
     <string name="settings_export_prefs">ส่งออกการตั้งค่า</string>
     <string name="settings_reset">รีเซ็ตการตั้งค่า</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">สถานะ</string>
     <string name="notif_channel_status_desc">การดาวน์โหลดที่เสร็จสิ้นและล้มเหลว</string>
     <string name="notif_title_active">การดาวน์โหลด %1$d รายการ • %2$s</string>
+    <string name="notif_title_finishing">กำลังเสร็จสิ้นการดาวน์โหลด %1$d รายการ…</string>
     <string name="notif_pause_all">หยุดชั่วคราวทั้งหมด</string>
     <string name="notif_resume_all">ดำเนินการต่อทั้งหมด</string>
     <string name="notif_cancel_all">ยกเลิกทั้งหมด</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">เหลืออีกประมาณ %1$s</string>
     <string name="permission_notif_rationale">Arc ต้องใช้สิทธิ์การแจ้งเตือนเพื่อแสดงความคืบหน้าของการดาวน์โหลดและการแจ้งเตือนเมื่อเสร็จสิ้น</string>
     <string name="segments_active">การเชื่อมต่อ %1$d จาก %2$d</string>
+    <string name="open_no_app">ไม่มีแอปที่เปิดไฟล์นี้ได้</string>
+    <string name="open_failed">เปิดไฟล์ไม่สำเร็จ</string>
+    <string name="share_failed">แชร์ไฟล์ไม่สำเร็จ</string>
+    <string name="file_not_found">ไม่พบไฟล์</string>
     <string name="widget_status_idle">ไม่มีการดาวน์โหลดที่ใช้งานอยู่</string>
     <string name="widget_desc">ความคืบหน้าการดาวน์โหลดพร้อมปุ่มหยุดชั่วคราว/ดำเนินการต่อ</string>
     <string name="tile_label">Arc Downloads</string>

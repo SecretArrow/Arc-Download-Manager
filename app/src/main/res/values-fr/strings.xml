@@ -98,7 +98,6 @@
     <string name="details_retries">Nouvelles tentatives</string>
     <string name="details_checksum">Somme de contrôle (SHA-256)</string>
     <string name="details_error">Erreur</string>
-    <string name="details_open_folder">Ouvrir le dossier</string>
     <string name="details_added">Ajouté</string>
     <string name="details_completed_at">Terminé</string>
     <string name="empty_state_title">Rien pour l\\u2019instant</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">Sombre</string>
     <string name="settings_dynamic_color">Couleurs dynamiques (Material You)</string>
     <string name="settings_compact_rows">Lignes de téléchargement compactes</string>
+    <string name="settings_animations">Animations de l’interface</string>
     <string name="settings_max_concurrent">Téléchargements simultanés</string>
     <string name="settings_max_segments">Connexions max. par fichier</string>
     <string name="settings_auto_segments">Détection auto multi-parties</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">Les tentatives échouées sont réessayées toutes les 30 s avant d\\u2019être marquées comme échouées</string>
     <string name="settings_retries">Nouvelles tentatives automatiques</string>
     <string name="settings_notify_complete">Notifications de fin</string>
+    <string name="settings_notify_failure">Notifications d’échec</string>
+    <string name="settings_notifications_off">Les notifications sont désactivées</string>
+    <string name="settings_notifications_off_hint">Arc ne peut pas afficher la progression des téléchargements ni les alertes. Autorisez les notifications pour Arc dans les paramètres du système.</string>
+    <string name="settings_notifications_open">Ouvrir les paramètres du système</string>
     <string name="settings_bandwidth_limit">Limite de vitesse (KB/s, 0 = illimitée)</string>
     <string name="settings_connect_timeout">Délai d\\u2019expiration de la connexion (s)</string>
     <string name="settings_read_timeout">Délai d\\u2019expiration de lecture (s)</string>
     <string name="settings_default_destination">Destination par défaut</string>
     <string name="settings_storage_usage">Utilisation du stockage</string>
-    <string name="settings_cleanup_temp">Nettoyer les fichiers temporaires</string>
     <string name="settings_sha256_after">Calculer le SHA-256 une fois terminé</string>
     <string name="settings_export_prefs">Exporter les préférences</string>
     <string name="settings_reset">Réinitialiser les paramètres</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">État</string>
     <string name="notif_channel_status_desc">Téléchargements terminés et échoués</string>
     <string name="notif_title_active">%1$d téléchargements • %2$s</string>
+    <string name="notif_title_finishing">Finalisation de %1$d téléchargement(s)…</string>
     <string name="notif_pause_all">Tout mettre en pause</string>
     <string name="notif_resume_all">Tout reprendre</string>
     <string name="notif_cancel_all">Tout annuler</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">Il reste environ %1$s</string>
     <string name="permission_notif_rationale">Arc a besoin de l\\u2019autorisation de notification pour afficher la progression des téléchargements et les alertes de fin.</string>
     <string name="segments_active">%1$d connexions sur %2$d</string>
+    <string name="open_no_app">Aucune application ne peut ouvrir ce fichier</string>
+    <string name="open_failed">Impossible d’ouvrir le fichier</string>
+    <string name="share_failed">Impossible de partager le fichier</string>
+    <string name="file_not_found">Fichier introuvable</string>
     <string name="widget_status_idle">Aucun téléchargement actif</string>
     <string name="widget_desc">Progression du téléchargement avec commandes pause/reprise</string>
     <string name="tile_label">Arc Downloads</string>

@@ -2,6 +2,8 @@
 
 package com.arc.downloadmanager.ui.settings
 
+import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,6 +32,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
@@ -60,6 +63,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -76,6 +80,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arc.downloadmanager.BuildConfig
 import com.arc.downloadmanager.R
@@ -102,6 +108,19 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
     val updateDismissed by viewModel.updateDismissed.collectAsStateWithLifecycle()
     val upToDateTick by viewModel.upToDateTick.collectAsStateWithLifecycle()
     val updateQueued by viewModel.updateQueued.collectAsStateWithLifecycle()
+    val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
+
+    // Re-check the notification permission whenever the screen resumes (the banner's
+    // deep link opens system settings; the state must refresh when the user returns).
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer =
+            androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshNotificationPermission()
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     // One-shot "you're up to date" toast after a manual update check.
     LaunchedEffect(upToDateTick) {
@@ -214,6 +233,20 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                     onCommit = viewModel::setRetries,
                 )
                 SwitchRow(stringResource(R.string.settings_notify_complete), settings.notifyCompletion, viewModel::setNotifyCompletion)
+                SwitchRow(stringResource(R.string.settings_notify_failure), settings.notifyFailure, viewModel::setNotifyFailure)
+                if (!notificationsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    Spacer(Modifier.height(8.dp))
+                    NotificationsOffBanner(
+                        onOpenSettings = {
+                            runCatching {
+                                context.startActivity(
+                                    android.content.Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                                )
+                            }
+                        },
+                    )
+                }
                 Text(stringResource(R.string.settings_overwrite_policy), style = MaterialTheme.typography.labelMedium)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf(
@@ -327,7 +360,6 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                     range = 50f..4096f,
                     onCommit = { viewModel.setMinFreeSpace(it.toLong()) },
                 )
-                SwitchRow(stringResource(R.string.settings_cleanup_temp), settings.autoCleanupTemp, viewModel::setAutoCleanup)
                 SwitchRow(stringResource(R.string.settings_sha256_after), settings.computeSha256, viewModel::setComputeSha256)
             }
 
@@ -347,6 +379,7 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                 }
                 SwitchRow(stringResource(R.string.settings_dynamic_color), settings.dynamicColor, viewModel::setDynamicColor)
                 SwitchRow(stringResource(R.string.settings_compact_rows), settings.compactRows, viewModel::setCompactRows)
+                SwitchRow(stringResource(R.string.settings_animations), settings.animations, viewModel::setAnimations)
             }
 
             SettingsSection(stringResource(R.string.settings_security), icon = Icons.Filled.Lock) {
@@ -650,6 +683,42 @@ private fun BackupRow(
         )
         Spacer(Modifier.width(10.dp))
         Text(label, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** "Notifications are turned off" warning with a deep link into the system settings. */
+@Composable
+private fun NotificationsOffBanner(onOpenSettings: () -> Unit) {
+    androidx.compose.material3.Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.errorContainer,
+    ) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    Icons.Filled.NotificationsOff,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    stringResource(R.string.settings_notifications_off),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(R.string.settings_notifications_off_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+            TextButton(onClick = onOpenSettings) {
+                Text(stringResource(R.string.settings_notifications_open))
+            }
+        }
     }
 }
 

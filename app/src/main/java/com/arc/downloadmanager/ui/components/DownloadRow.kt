@@ -20,16 +20,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.AudioFile
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.PauseCircle
-import androidx.compose.material.icons.filled.PlayCircle
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Unarchive
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.PauseCircle
+import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -206,7 +207,7 @@ fun DownloadRow(
                 ) {
                     if (inSelectionMode) {
                         Icon(
-                            imageVector = Icons.Filled.CheckCircle,
+                            imageVector = Icons.Outlined.CheckCircle,
                             contentDescription = null,
                             tint =
                                 if (selected) {
@@ -265,6 +266,17 @@ fun DownloadRow(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
+                    } else if (status == DownloadStatus.PAUSED &&
+                        entity.errorCode == com.arc.downloadmanager.engine.DownloadError.NETWORK_UNAVAILABLE.name
+                    ) {
+                        // Auto-resume is off and the connection dropped: explain why it paused.
+                        Text(
+                            text = androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.error_network),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -273,7 +285,7 @@ fun DownloadRow(
                         if (onArchive != null && !inSelectionMode) {
                             IconButton(onClick = onArchive) {
                                 Icon(
-                                    if (entity.archivedAt == null) Icons.Filled.Archive else Icons.Filled.Unarchive,
+                                    if (entity.archivedAt == null) Icons.Outlined.Inventory2 else Icons.Outlined.Unarchive,
                                     contentDescription =
                                         androidx.compose.ui.res.stringResource(
                                             if (entity.archivedAt == null) {
@@ -292,7 +304,7 @@ fun DownloadRow(
                                 ActionIconButton(
                                     busy = busy,
                                     busyTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    icon = Icons.Filled.PauseCircle,
+                                    icon = Icons.Outlined.PauseCircle,
                                     contentDescription =
                                         androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_pause),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -305,7 +317,7 @@ fun DownloadRow(
                                 ActionIconButton(
                                     busy = busy,
                                     busyTint = MaterialTheme.colorScheme.primary,
-                                    icon = Icons.Filled.PlayCircle,
+                                    icon = Icons.Outlined.PlayCircle,
                                     contentDescription =
                                         androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_resume),
                                     tint = MaterialTheme.colorScheme.primary,
@@ -317,7 +329,7 @@ fun DownloadRow(
                                 ActionIconButton(
                                     busy = busy,
                                     busyTint = MaterialTheme.colorScheme.primary,
-                                    icon = Icons.Filled.Edit,
+                                    icon = Icons.Outlined.Edit,
                                     contentDescription =
                                         androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_resolve),
                                     tint = MaterialTheme.colorScheme.primary,
@@ -329,7 +341,7 @@ fun DownloadRow(
                                 ActionIconButton(
                                     busy = busy,
                                     busyTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    icon = Icons.Filled.Refresh,
+                                    icon = Icons.Outlined.Refresh,
                                     contentDescription =
                                         androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_retry),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -341,7 +353,7 @@ fun DownloadRow(
                             ActionIconButton(
                                 busy = pendingAction == TaskActions.CANCEL,
                                 busyTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                icon = Icons.Filled.Close,
+                                icon = Icons.Outlined.Close,
                                 contentDescription =
                                     androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_cancel),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,

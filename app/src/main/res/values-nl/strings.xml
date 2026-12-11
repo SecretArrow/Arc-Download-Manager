@@ -98,7 +98,6 @@
     <string name="details_retries">Nieuwe pogingen</string>
     <string name="details_checksum">Checksum (SHA-256)</string>
     <string name="details_error">Fout</string>
-    <string name="details_open_folder">Map openen</string>
     <string name="details_added">Toegevoegd</string>
     <string name="details_completed_at">Voltooid</string>
     <string name="empty_state_title">Nog niets hier</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">Donker</string>
     <string name="settings_dynamic_color">Dynamische kleuren (Material You)</string>
     <string name="settings_compact_rows">Compacte downloadregels</string>
+    <string name="settings_animations">Interface-animaties</string>
     <string name="settings_max_concurrent">Gelijktijdige downloads</string>
     <string name="settings_max_segments">Max. verbindingen per bestand</string>
     <string name="settings_auto_segments">Meerdelige bestanden automatisch detecteren</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">Mislukte pogingen worden elke 30 s opnieuw geprobeerd voordat ze als mislukt worden gemarkeerd</string>
     <string name="settings_retries">Automatische nieuwe pogingen</string>
     <string name="settings_notify_complete">Meldingen bij voltooien</string>
+    <string name="settings_notify_failure">Meldingen bij mislukken</string>
+    <string name="settings_notifications_off">Meldingen staan uit</string>
+    <string name="settings_notifications_off_hint">Arc kan de downloadvoortgang of waarschuwingen niet tonen. Sta meldingen voor Arc toe in de systeeminstellingen.</string>
+    <string name="settings_notifications_open">Systeeminstellingen openen</string>
     <string name="settings_bandwidth_limit">Snelheidslimiet (KB/s, 0 = onbeperkt)</string>
     <string name="settings_connect_timeout">Time-out voor verbinding (s)</string>
     <string name="settings_read_timeout">Time-out voor lezen (s)</string>
     <string name="settings_default_destination">Standaardbestemming</string>
     <string name="settings_storage_usage">Opslaggebruik</string>
-    <string name="settings_cleanup_temp">Tijdelijke bestanden opschonen</string>
     <string name="settings_sha256_after">SHA-256 berekenen na voltooien</string>
     <string name="settings_export_prefs">Voorkeuren exporteren</string>
     <string name="settings_reset">Instellingen resetten</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">Status</string>
     <string name="notif_channel_status_desc">Voltooide en mislukte downloads</string>
     <string name="notif_title_active">%1$d download(s) • %2$s</string>
+    <string name="notif_title_finishing">%1$d download(s) afronden…</string>
     <string name="notif_pause_all">Alles pauzeren</string>
     <string name="notif_resume_all">Alles hervatten</string>
     <string name="notif_cancel_all">Alles annuleren</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">Nog ongeveer %1$s</string>
     <string name="permission_notif_rationale">Arc heeft meldingstoestemming nodig om de downloadvoortgang en voltooiingsmeldingen te tonen.</string>
     <string name="segments_active">%1$d van %2$d verbindingen</string>
+    <string name="open_no_app">Geen app kan dit bestand openen</string>
+    <string name="open_failed">Kan het bestand niet openen</string>
+    <string name="share_failed">Kan het bestand niet delen</string>
+    <string name="file_not_found">Bestand niet gevonden</string>
     <string name="widget_status_idle">Geen actieve downloads</string>
     <string name="widget_desc">Downloadvoortgang met bedieningsknoppen voor pauzeren/hervatten</string>
     <string name="tile_label">Arc Downloads</string>

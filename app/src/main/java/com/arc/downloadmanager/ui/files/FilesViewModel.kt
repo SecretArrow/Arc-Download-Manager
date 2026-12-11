@@ -1,7 +1,6 @@
 package com.arc.downloadmanager.ui.files
 
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
@@ -11,6 +10,8 @@ import com.arc.downloadmanager.data.repository.FileCategory
 import com.arc.downloadmanager.data.repository.FileItem
 import com.arc.downloadmanager.data.repository.FileRepository
 import com.arc.downloadmanager.data.vault.VaultRepository
+import com.arc.downloadmanager.util.FileIntents
+import com.arc.downloadmanager.util.ShareUris
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,19 +79,29 @@ class FilesViewModel
             }
         }
 
-        fun openIntent(item: FileItem): Intent =
-            Intent(Intent.ACTION_VIEW).apply {
-                val uri = com.arc.downloadmanager.util.ShareUris.accessible(appContext, android.net.Uri.parse(item.uri))
-                setDataAndType(uri, item.mime ?: "*/*")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        fun open(
+            item: FileItem,
+            onResult: (FileIntents.LaunchResult) -> Unit,
+        ) {
+            val uri = ShareUris.accessibleOrNull(appContext, Uri.parse(item.uri))
+            if (uri == null) {
+                onResult(FileIntents.LaunchResult.Failed)
+                return
             }
+            onResult(FileIntents.launch(appContext, FileIntents.viewIntent(uri, item.name, item.mime)))
+        }
 
-        fun shareIntent(item: FileItem): Intent =
-            Intent(Intent.ACTION_SEND).apply {
-                type = item.mime ?: "*/*"
-                putExtra(Intent.EXTRA_STREAM, com.arc.downloadmanager.util.ShareUris.accessible(appContext, android.net.Uri.parse(item.uri)))
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        fun share(
+            item: FileItem,
+            onResult: (FileIntents.LaunchResult) -> Unit,
+        ) {
+            val uri = ShareUris.accessibleOrNull(appContext, Uri.parse(item.uri))
+            if (uri == null) {
+                onResult(FileIntents.LaunchResult.Failed)
+                return
             }
+            onResult(FileIntents.launch(appContext, FileIntents.shareIntent(listOf(uri), listOf(item.name), item.mime)))
+        }
 
         /** "Save to Vault": encrypt a downloaded file into the private vault. */
         fun saveToVault(

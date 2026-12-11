@@ -98,7 +98,6 @@
     <string name="details_retries">Tentativas</string>
     <string name="details_checksum">Checksum (SHA-256)</string>
     <string name="details_error">Erro</string>
-    <string name="details_open_folder">Abrir pasta</string>
     <string name="details_added">Adicionado</string>
     <string name="details_completed_at">Concluído</string>
     <string name="empty_state_title">Nada por aqui ainda</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">Escuro</string>
     <string name="settings_dynamic_color">Cor dinâmica (Material You)</string>
     <string name="settings_compact_rows">Linhas de download compactas</string>
+    <string name="settings_animations">Animações da interface</string>
     <string name="settings_max_concurrent">Downloads simultâneos</string>
     <string name="settings_max_segments">Máx. de conexões por arquivo</string>
     <string name="settings_auto_segments">Detectar várias partes automaticamente</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">Tentativas com falha são repetidas a cada 30 s antes de serem marcadas como falha</string>
     <string name="settings_retries">Tentativas de repetição automáticas</string>
     <string name="settings_notify_complete">Notificações de conclusão</string>
+    <string name="settings_notify_failure">Notificações de falha</string>
+    <string name="settings_notifications_off">Notificações desativadas</string>
+    <string name="settings_notifications_off_hint">O Arc não pode mostrar o progresso dos downloads nem alertas. Permita notificações para o Arc nas configurações do sistema.</string>
+    <string name="settings_notifications_open">Abrir configurações do sistema</string>
     <string name="settings_bandwidth_limit">Limite de velocidade (KB/s, 0 = ilimitado)</string>
     <string name="settings_connect_timeout">Tempo limite de conexão (s)</string>
     <string name="settings_read_timeout">Tempo limite de leitura (s)</string>
     <string name="settings_default_destination">Destino padrão</string>
     <string name="settings_storage_usage">Uso do armazenamento</string>
-    <string name="settings_cleanup_temp">Limpar arquivos temporários</string>
     <string name="settings_sha256_after">Calcular SHA-256 após a conclusão</string>
     <string name="settings_export_prefs">Exportar preferências</string>
     <string name="settings_reset">Redefinir configurações</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">Status</string>
     <string name="notif_channel_status_desc">Downloads concluídos e com falha</string>
     <string name="notif_title_active">%1$d downloads • %2$s</string>
+    <string name="notif_title_finishing">Concluindo %1$d downloads…</string>
     <string name="notif_pause_all">Pausar todos</string>
     <string name="notif_resume_all">Retomar todos</string>
     <string name="notif_cancel_all">Cancelar todos</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">Falta cerca de %1$s</string>
     <string name="permission_notif_rationale">O Arc precisa da permissão de notificações para mostrar o progresso dos downloads e alertas de conclusão.</string>
     <string name="segments_active">%1$d de %2$d conexões</string>
+    <string name="open_no_app">Nenhum app pode abrir este arquivo</string>
+    <string name="open_failed">Não foi possível abrir o arquivo</string>
+    <string name="share_failed">Não foi possível compartilhar o arquivo</string>
+    <string name="file_not_found">Arquivo não encontrado</string>
     <string name="widget_status_idle">Nenhum download ativo</string>
     <string name="widget_desc">Progresso do download com controles de pausa e retomada</string>
     <string name="tile_label">Arc Downloads</string>

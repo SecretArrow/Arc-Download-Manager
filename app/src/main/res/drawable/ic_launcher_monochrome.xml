@@ -7,21 +7,15 @@
     <!-- Themed icon layer (Android 13+): launcher tints this using the wallpaper palette -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M67.5,30.6 A27,27 0 1 1 40.5,30.6"
+        android:pathData="M32.16,69.87 A27,27 0 1 1 75.84,69.87"
         android:strokeColor="#FFFFFFFF"
         android:strokeLineCap="round"
-        android:strokeWidth="5.5" />
+        android:strokeWidth="9" />
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,39 L54,61.5 M45,52.5 L54,61.5 L63,52.5"
+        android:pathData="M54,42 L54,61.8 M45.3,53.6 L54,61.8 L62.7,53.6"
         android:strokeColor="#FFFFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="7.5" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M44,71 L64,71"
-        android:strokeColor="#FFFFFFFF"
-        android:strokeLineCap="round"
-        android:strokeWidth="7.5" />
+        android:strokeWidth="8.4" />
 </vector>

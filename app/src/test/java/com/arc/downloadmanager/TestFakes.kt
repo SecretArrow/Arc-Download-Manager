@@ -270,6 +270,7 @@ class FakeTaskStorage(
 class FakeConnectivity(initialOnline: Boolean = true) : ConnectivityView {
     override val isOnline: MutableStateFlow<Boolean> = MutableStateFlow(initialOnline)
     override val isOnWifi: MutableStateFlow<Boolean> = MutableStateFlow(true)
+    override val isMetered: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
     override fun refreshNow() {
         // Static fake: the current values are already "live".

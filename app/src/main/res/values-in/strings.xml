@@ -98,7 +98,6 @@
     <string name="details_retries">Percobaan ulang</string>
     <string name="details_checksum">Checksum (SHA-256)</string>
     <string name="details_error">Galat</string>
-    <string name="details_open_folder">Buka folder</string>
     <string name="details_added">Ditambahkan</string>
     <string name="details_completed_at">Selesai</string>
     <string name="empty_state_title">Belum ada apa pun di sini</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">Gelap</string>
     <string name="settings_dynamic_color">Warna dinamis (Material You)</string>
     <string name="settings_compact_rows">Baris unduhan ringkas</string>
+    <string name="settings_animations">Animasi antarmuka</string>
     <string name="settings_max_concurrent">Unduhan serentak</string>
     <string name="settings_max_segments">Koneksi maksimal per file</string>
     <string name="settings_auto_segments">Deteksi multi-part otomatis</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">Percobaan yang gagal dicoba ulang setiap 30 detik sebelum ditandai gagal</string>
     <string name="settings_retries">Jumlah percobaan ulang otomatis</string>
     <string name="settings_notify_complete">Notifikasi penyelesaian</string>
+    <string name="settings_notify_failure">Notifikasi kegagalan</string>
+    <string name="settings_notifications_off">Notifikasi dimatikan</string>
+    <string name="settings_notifications_off_hint">Arc tidak dapat menampilkan progres unduhan atau peringatan. Izinkan notifikasi untuk Arc di setelan sistem.</string>
+    <string name="settings_notifications_open">Buka setelan sistem</string>
     <string name="settings_bandwidth_limit">Batas kecepatan (KB/s, 0 = tanpa batas)</string>
     <string name="settings_connect_timeout">Batas waktu koneksi (detik)</string>
     <string name="settings_read_timeout">Batas waktu baca (detik)</string>
     <string name="settings_default_destination">Tujuan default</string>
     <string name="settings_storage_usage">Penggunaan penyimpanan</string>
-    <string name="settings_cleanup_temp">Bersihkan file sementara</string>
     <string name="settings_sha256_after">Hitung SHA-256 setelah selesai</string>
     <string name="settings_export_prefs">Ekspor preferensi</string>
     <string name="settings_reset">Reset setelan</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">Status</string>
     <string name="notif_channel_status_desc">Unduhan yang selesai dan gagal</string>
     <string name="notif_title_active">%1$d unduhan • %2$s</string>
+    <string name="notif_title_finishing">Menyelesaikan %1$d unduhan…</string>
     <string name="notif_pause_all">Jeda semua</string>
     <string name="notif_resume_all">Lanjutkan semua</string>
     <string name="notif_cancel_all">Batalkan semua</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">Sekitar %1$s lagi</string>
     <string name="permission_notif_rationale">Arc memerlukan izin notifikasi untuk menampilkan progres unduhan dan notifikasi saat unduhan selesai.</string>
     <string name="segments_active">%1$d dari %2$d koneksi</string>
+    <string name="open_no_app">Tidak ada aplikasi yang dapat membuka file ini</string>
+    <string name="open_failed">Tidak dapat membuka file</string>
+    <string name="share_failed">Tidak dapat membagikan file</string>
+    <string name="file_not_found">File tidak ditemukan</string>
     <string name="widget_status_idle">Tidak ada unduhan aktif</string>
     <string name="widget_desc">Progres unduhan dengan kontrol jeda/lanjutkan</string>
     <string name="tile_label">Unduhan Arc</string>

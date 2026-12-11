@@ -98,7 +98,6 @@
     <string name="details_retries">تلاش‌های مجدد</string>
     <string name="details_checksum">چک‌سام (SHA-256)</string>
     <string name="details_error">خطا</string>
-    <string name="details_open_folder">باز کردن پوشه</string>
     <string name="details_added">افزوده شد</string>
     <string name="details_completed_at">کامل شد</string>
     <string name="empty_state_title">هنوز چیزی اینجا نیست</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">تاریک</string>
     <string name="settings_dynamic_color">رنگ پویا (Material You)</string>
     <string name="settings_compact_rows">ردیف‌های فشرده دانلود</string>
+    <string name="settings_animations">انیمیشن‌های رابط کاربری</string>
     <string name="settings_max_concurrent">دانلودهای هم‌زمان</string>
     <string name="settings_max_segments">حداکثر اتصال برای هر فایل</string>
     <string name="settings_auto_segments">تشخیص خودکار چندبخشی</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">تلاش‌های ناموفق هر 30 ثانیه دوباره انجام می‌شوند تا اینکه به‌عنوان ناموفق علامت بخورند</string>
     <string name="settings_retries">تعداد تلاش‌های مجدد خودکار</string>
     <string name="settings_notify_complete">اعلان‌های تکمیل</string>
+    <string name="settings_notify_failure">اعلان‌های شکست</string>
+    <string name="settings_notifications_off">اعلان‌ها خاموش شده‌اند</string>
+    <string name="settings_notifications_off_hint">Arc نمی‌تواند پیشرفت دانلود یا هشدارها را نشان دهد. در تنظیمات سیستم، اعلان‌ها را برای Arc مجاز کنید.</string>
+    <string name="settings_notifications_open">باز کردن تنظیمات سیستم</string>
     <string name="settings_bandwidth_limit">محدودیت سرعت (KB/s، 0 = نامحدود)</string>
     <string name="settings_connect_timeout">مهلت اتصال (ثانیه)</string>
     <string name="settings_read_timeout">مهلت خواندن (ثانیه)</string>
     <string name="settings_default_destination">مقصد پیش‌فرض</string>
     <string name="settings_storage_usage">مصرف فضای ذخیره‌سازی</string>
-    <string name="settings_cleanup_temp">پاک کردن فایل‌های موقت</string>
     <string name="settings_sha256_after">محاسبه SHA-256 پس از تکمیل</string>
     <string name="settings_export_prefs">برون‌بری تنظیمات برگزیده</string>
     <string name="settings_reset">بازنشانی تنظیمات</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">وضعیت</string>
     <string name="notif_channel_status_desc">دانلودهای کامل‌شده و ناموفق</string>
     <string name="notif_title_active">%1$d دانلود \\u2022 %2$s</string>
+    <string name="notif_title_finishing">در حال نهایی‌کردن %1$d دانلود…</string>
     <string name="notif_pause_all">توقف موقت همه</string>
     <string name="notif_resume_all">از سرگیری همه</string>
     <string name="notif_cancel_all">لغو همه</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">حدود %1$s باقی مانده</string>
     <string name="permission_notif_rationale">Arc برای نمایش پیشرفت دانلود و هشدارهای تکمیل به اجازه اعلان نیاز دارد.</string>
     <string name="segments_active">%1$d از %2$d اتصال</string>
+    <string name="open_no_app">هیچ برنامه‌ای نمی‌تواند این فایل را باز کند</string>
+    <string name="open_failed">باز کردن فایل ممکن نشد</string>
+    <string name="share_failed">اشتراک‌گذاری فایل ممکن نشد</string>
+    <string name="file_not_found">فایل پیدا نشد</string>
     <string name="widget_status_idle">دانلود فعالی وجود ندارد</string>
     <string name="widget_desc">پیشرفت دانلود با کنترل‌های توقف موقت/از سرگیری</string>
     <string name="tile_label">Arc Downloads</string>

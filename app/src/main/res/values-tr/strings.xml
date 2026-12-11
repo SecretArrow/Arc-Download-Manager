@@ -98,7 +98,6 @@
     <string name="details_retries">Yeniden denemeler</string>
     <string name="details_checksum">Sağlama toplamı (SHA-256)</string>
     <string name="details_error">Hata</string>
-    <string name="details_open_folder">Klasörü aç</string>
     <string name="details_added">Eklendi</string>
     <string name="details_completed_at">Tamamlandı</string>
     <string name="empty_state_title">Burada henüz bir şey yok</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">Koyu</string>
     <string name="settings_dynamic_color">Dinamik renk (Material You)</string>
     <string name="settings_compact_rows">Kompakt indirme satırları</string>
+    <string name="settings_animations">Arayüz animasyonları</string>
     <string name="settings_max_concurrent">Eşzamanlı indirme sayısı</string>
     <string name="settings_max_segments">Dosya başına en fazla bağlantı</string>
     <string name="settings_auto_segments">Çok parçalıyı otomatik algıla</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">Başarısız denemeler, başarısız olarak işaretlenmeden önce her 30 saniyede bir yeniden denenir</string>
     <string name="settings_retries">Otomatik yeniden deneme sayısı</string>
     <string name="settings_notify_complete">Tamamlanma bildirimleri</string>
+    <string name="settings_notify_failure">Hata bildirimleri</string>
+    <string name="settings_notifications_off">Bildirimler kapalı</string>
+    <string name="settings_notifications_off_hint">Arc, indirme ilerlemesini veya uyarıları gösteremez. Sistem ayarlarından Arc için bildirimlere izin verin.</string>
+    <string name="settings_notifications_open">Sistem ayarlarını aç</string>
     <string name="settings_bandwidth_limit">Hız sınırı (KB/s, 0 = sınırsız)</string>
     <string name="settings_connect_timeout">Bağlantı zaman aşımı (sn)</string>
     <string name="settings_read_timeout">Okuma zaman aşımı (sn)</string>
     <string name="settings_default_destination">Varsayılan hedef</string>
     <string name="settings_storage_usage">Depolama kullanımı</string>
-    <string name="settings_cleanup_temp">Geçici dosyaları temizle</string>
     <string name="settings_sha256_after">Tamamlandıktan sonra SHA-256 hesapla</string>
     <string name="settings_export_prefs">Tercihleri dışa aktar</string>
     <string name="settings_reset">Ayarları sıfırla</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">Durum</string>
     <string name="notif_channel_status_desc">Tamamlanan ve başarısız olan indirmeler</string>
     <string name="notif_title_active">%1$d indirme • %2$s</string>
+    <string name="notif_title_finishing">%1$d indirme tamamlanıyor…</string>
     <string name="notif_pause_all">Tümünü duraklat</string>
     <string name="notif_resume_all">Tümünü devam ettir</string>
     <string name="notif_cancel_all">Tümünü iptal et</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">Yaklaşık %1$s kaldı</string>
     <string name="permission_notif_rationale">İndirme ilerlemesini ve tamamlanma uyarılarını göstermek için Arc\\u2019ın bildirim iznine ihtiyacı var.</string>
     <string name="segments_active">%1$d/%2$d bağlantı</string>
+    <string name="open_no_app">Bu dosyayı açabilen bir uygulama yok</string>
+    <string name="open_failed">Dosya açılamadı</string>
+    <string name="share_failed">Dosya paylaşılamadı</string>
+    <string name="file_not_found">Dosya bulunamadı</string>
     <string name="widget_status_idle">Etkin indirme yok</string>
     <string name="widget_desc">Duraklat/devam ettirme kontrollü indirme ilerlemesi</string>
     <string name="tile_label">Arc Downloads</string>

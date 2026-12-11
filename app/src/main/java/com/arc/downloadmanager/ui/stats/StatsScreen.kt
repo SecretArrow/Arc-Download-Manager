@@ -60,6 +60,8 @@ import com.arc.downloadmanager.R
 import com.arc.downloadmanager.data.repository.DayStat
 import com.arc.downloadmanager.data.repository.DownloadStats
 import com.arc.downloadmanager.data.repository.HostStat
+import com.arc.downloadmanager.domain.model.DownloadStatus
+import com.arc.downloadmanager.ui.components.statusColor
 import com.arc.downloadmanager.util.Format
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -132,7 +134,7 @@ private fun SummaryRow(stats: DownloadStats) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         SummaryCard(
             icon = Icons.Filled.CheckCircle,
-            tint = Color(0xFF2E7D32),
+            tint = statusColor(DownloadStatus.COMPLETED),
             value = stats.totalCompleted.toString(),
             label = stringResource(R.string.stats_completed),
             modifier = Modifier.weight(1f),

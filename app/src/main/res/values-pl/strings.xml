@@ -98,7 +98,6 @@
     <string name="details_retries">Ponowienia</string>
     <string name="details_checksum">Suma kontrolna (SHA-256)</string>
     <string name="details_error">Błąd</string>
-    <string name="details_open_folder">Otwórz folder</string>
     <string name="details_added">Dodano</string>
     <string name="details_completed_at">Ukończono</string>
     <string name="empty_state_title">Tu jeszcze nic nie ma</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">Ciemny</string>
     <string name="settings_dynamic_color">Kolor dynamiczny (Material You)</string>
     <string name="settings_compact_rows">Zwięzłe wiersze pobrań</string>
+    <string name="settings_animations">Animacje interfejsu</string>
     <string name="settings_max_concurrent">Jednoczesne pobierania</string>
     <string name="settings_max_segments">Maks. połączeń na plik</string>
     <string name="settings_auto_segments">Automatyczne wykrywanie wieloczęściowych</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">Nieudane próby są ponawiane co 30 s, zanim pobieranie zostanie oznaczone jako nieudane</string>
     <string name="settings_retries">Liczba automatycznych ponowień</string>
     <string name="settings_notify_complete">Powiadomienia o ukończeniu</string>
+    <string name="settings_notify_failure">Powiadomienia o niepowodzeniu</string>
+    <string name="settings_notifications_off">Powiadomienia są wyłączone</string>
+    <string name="settings_notifications_off_hint">Arc nie może pokazywać postępu pobierania ani alertów. Zezwól na powiadomienia dla Arc w ustawieniach systemowych.</string>
+    <string name="settings_notifications_open">Otwórz ustawienia systemowe</string>
     <string name="settings_bandwidth_limit">Limit prędkości (KB/s, 0 = bez limitu)</string>
     <string name="settings_connect_timeout">Limit czasu połączenia (s)</string>
     <string name="settings_read_timeout">Limit czasu odczytu (s)</string>
     <string name="settings_default_destination">Domyślne miejsce docelowe</string>
     <string name="settings_storage_usage">Wykorzystanie pamięci</string>
-    <string name="settings_cleanup_temp">Wyczyść pliki tymczasowe</string>
     <string name="settings_sha256_after">Obliczaj SHA-256 po ukończeniu</string>
     <string name="settings_export_prefs">Eksportuj preferencje</string>
     <string name="settings_reset">Przywróć ustawienia domyślne</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">Stan</string>
     <string name="notif_channel_status_desc">Ukończone i nieudane pobierania</string>
     <string name="notif_title_active">Pobrania: %1$d • %2$s</string>
+    <string name="notif_title_finishing">Finalizowanie %1$d pobrań…</string>
     <string name="notif_pause_all">Wstrzymaj wszystkie</string>
     <string name="notif_resume_all">Wznów wszystkie</string>
     <string name="notif_cancel_all">Anuluj wszystkie</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">Zostało około %1$s</string>
     <string name="permission_notif_rationale">Arc potrzebuje uprawnień do powiadomień, aby pokazywać postęp pobierania i alerty o ukończeniu.</string>
     <string name="segments_active">%1$d z %2$d połączeń</string>
+    <string name="open_no_app">Żadna aplikacja nie może otworzyć tego pliku</string>
+    <string name="open_failed">Nie można otworzyć pliku</string>
+    <string name="share_failed">Nie można udostępnić pliku</string>
+    <string name="file_not_found">Nie znaleziono pliku</string>
     <string name="widget_status_idle">Brak aktywnych pobrań</string>
     <string name="widget_desc">Postęp pobierania z funkcjami wstrzymywania i wznawiania</string>
     <string name="tile_label">Arc Downloads</string>

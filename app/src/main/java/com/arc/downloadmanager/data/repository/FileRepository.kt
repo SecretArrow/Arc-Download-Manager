@@ -46,6 +46,10 @@ class FileRepository
             private val ARCHIVE_EXTS = setOf("zip", "rar", "7z", "tar", "gz", "bz2", "xz", "iso")
             private val DOC_EXTS = setOf("pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv", "epub", "md")
 
+            /** True for MediaStore relative paths inside Arc's public folder (Download/Arc[/…]).
+             *  Exact segment match so sibling folders like "Download/Archive" don't leak in. */
+            fun isArcRelativePath(relativePath: String): Boolean = relativePath == "Download/Arc" || relativePath.startsWith("Download/Arc/")
+
             /** Pure filename/MIME categorization, also usable without a repository instance. */
             fun categorize(
                 name: String,
@@ -104,7 +108,7 @@ class FileRepository
                     val pathCol = cursor.getColumnIndex(MediaStore.MediaColumns.RELATIVE_PATH)
                     while (cursor.moveToNext()) {
                         val relativePath = if (pathCol >= 0) cursor.getString(pathCol) ?: "" else ""
-                        if (!relativePath.startsWith("Download/Arc")) continue
+                        if (!isArcRelativePath(relativePath)) continue
                         val id = cursor.getLong(idCol)
                         val name = cursor.getString(nameCol) ?: continue
                         val uri = ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, id)

@@ -98,7 +98,6 @@
     <string name="details_retries">دوبارہ کوششیں</string>
     <string name="details_checksum">چیک سم (SHA-256)</string>
     <string name="details_error">خرابی</string>
-    <string name="details_open_folder">فولڈر کھولیں</string>
     <string name="details_added">شامل کیا گیا</string>
     <string name="details_completed_at">مکمل ہوا</string>
     <string name="empty_state_title">ابھی یہاں کچھ نہیں</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">ڈارک</string>
     <string name="settings_dynamic_color">ڈائنامک کلر (Material You)</string>
     <string name="settings_compact_rows">کمپیکٹ ڈاؤن لوڈ قطاریں</string>
+    <string name="settings_animations">انٹرفیس اینیمیشنز</string>
     <string name="settings_max_concurrent">بیک وقت ڈاؤن لوڈز</string>
     <string name="settings_max_segments">فی فائل زیادہ سے زیادہ کنکشنز</string>
     <string name="settings_auto_segments">ملٹی پارٹ خود پہچانیں</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">ناکام کوششوں کو ہر 30 سیکنڈ میں دوبارہ آزمایا جاتا ہے، اور اس کے بعد ناکام نشان زد کیا جاتا ہے</string>
     <string name="settings_retries">خودکار دوبارہ کوششوں کی تعداد</string>
     <string name="settings_notify_complete">مکمل ہونے کی اطلاعات</string>
+    <string name="settings_notify_failure">ناکام ہونے کی اطلاعات</string>
+    <string name="settings_notifications_off">اطلاعات بند ہیں</string>
+    <string name="settings_notifications_off_hint">Arc ڈاؤن لوڈ کی پیش رفت یا الرٹس نہیں دکھا سکتا۔ سسٹم ترتیبات میں Arc کے لیے اطلاعات کی اجازت دیں۔</string>
+    <string name="settings_notifications_open">سسٹم ترتیبات کھولیں</string>
     <string name="settings_bandwidth_limit">رفتار کی حد (KB/s، 0 = غیر محدود)</string>
     <string name="settings_connect_timeout">کنکشن کا ٹائم آؤٹ (سیکنڈ)</string>
     <string name="settings_read_timeout">ریڈ کا ٹائم آؤٹ (سیکنڈ)</string>
     <string name="settings_default_destination">ڈیفالٹ منزل</string>
     <string name="settings_storage_usage">اسٹوریج کا استعمال</string>
-    <string name="settings_cleanup_temp">عارضی فائلیں صاف کریں</string>
     <string name="settings_sha256_after">مکمل ہونے کے بعد SHA-256 کا حساب لگائیں</string>
     <string name="settings_export_prefs">ترجیحات برآمد کریں</string>
     <string name="settings_reset">ترتیبات ری سیٹ کریں</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">حالت</string>
     <string name="notif_channel_status_desc">مکمل اور ناکام ڈاؤن لوڈز</string>
     <string name="notif_title_active">%1$d ڈاؤن لوڈ \\u2022 %2$s</string>
+    <string name="notif_title_finishing">%1$d ڈاؤن لوڈز مکمل کیے جا رہے ہیں…</string>
     <string name="notif_pause_all">سب روکیں</string>
     <string name="notif_resume_all">سب دوبارہ شروع کریں</string>
     <string name="notif_cancel_all">سب منسوخ کریں</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">تقریباً %1$s باقی</string>
     <string name="permission_notif_rationale">ڈاؤن لوڈ کی پیش رفت اور مکمل ہونے کے الرٹس دکھانے کے لیے Arc کو اطلاعات کی اجازت درکار ہے۔</string>
     <string name="segments_active">%1$d کنکشنز (کل %2$d)</string>
+    <string name="open_no_app">کوئی ایپ اس فائل کو نہیں کھول سکتی</string>
+    <string name="open_failed">فائل کھولنے میں ناکامی</string>
+    <string name="share_failed">فائل شیئر کرنے میں ناکامی</string>
+    <string name="file_not_found">فائل نہیں ملی</string>
     <string name="widget_status_idle">کوئی فعال ڈاؤن لوڈ نہیں</string>
     <string name="widget_desc">روکنا/دوبارہ شروع کرنے کے کنٹرولز کے ساتھ ڈاؤن لوڈ کی پیش رفت</string>
     <string name="tile_label">Arc Downloads</string>

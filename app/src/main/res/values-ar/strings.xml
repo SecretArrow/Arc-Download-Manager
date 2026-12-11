@@ -98,7 +98,6 @@
     <string name="details_retries">إعادة المحاولات</string>
     <string name="details_checksum">المجموع الاختباري (SHA-256)</string>
     <string name="details_error">خطأ</string>
-    <string name="details_open_folder">فتح المجلد</string>
     <string name="details_added">تاريخ الإضافة</string>
     <string name="details_completed_at">اكتمل</string>
     <string name="empty_state_title">لا يوجد شيء هنا بعد</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">داكن</string>
     <string name="settings_dynamic_color">الألوان الديناميكية (Material You)</string>
     <string name="settings_compact_rows">صفوف تنزيل مضغوطة</string>
+    <string name="settings_animations">حركات الواجهة</string>
     <string name="settings_max_concurrent">التنزيلات المتزامنة</string>
     <string name="settings_max_segments">الحد الأقصى للاتصالات لكل ملف</string>
     <string name="settings_auto_segments">اكتشاف تعدد الأجزاء تلقائيًا</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">تُعاد محاولة المحاولات الفاشلة كل 30 ثانية قبل وضع علامة الفشل عليها</string>
     <string name="settings_retries">محاولات إعادة المحاولة التلقائية</string>
     <string name="settings_notify_complete">إشعارات الاكتمال</string>
+    <string name="settings_notify_failure">إشعارات الفشل</string>
+    <string name="settings_notifications_off">الإشعارات متوقفة</string>
+    <string name="settings_notifications_off_hint">لا يستطيع Arc عرض تقدّم التنزيل أو التنبيهات. اسمح بالإشعارات لتطبيق Arc من إعدادات النظام.</string>
+    <string name="settings_notifications_open">فتح إعدادات النظام</string>
     <string name="settings_bandwidth_limit">حد السرعة (KB/s، 0 = بلا حد)</string>
     <string name="settings_connect_timeout">مهلة الاتصال (ث)</string>
     <string name="settings_read_timeout">مهلة القراءة (ث)</string>
     <string name="settings_default_destination">الوجهة الافتراضية</string>
     <string name="settings_storage_usage">استخدام مساحة التخزين</string>
-    <string name="settings_cleanup_temp">تنظيف الملفات المؤقتة</string>
     <string name="settings_sha256_after">حساب SHA-256 بعد الاكتمال</string>
     <string name="settings_export_prefs">تصدير الإعدادات المفضلة</string>
     <string name="settings_reset">إعادة تعيين الإعدادات</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">الحالة</string>
     <string name="notif_channel_status_desc">التنزيلات المكتملة والفاشلة</string>
     <string name="notif_title_active">%1$d من التنزيلات \\u2022 %2$s</string>
+    <string name="notif_title_finishing">جارٍ إنهاء %1$d من التنزيلات…</string>
     <string name="notif_pause_all">إيقاف الكل مؤقتًا</string>
     <string name="notif_resume_all">استئناف الكل</string>
     <string name="notif_cancel_all">إلغاء الكل</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">بقي حوالي %1$s</string>
     <string name="permission_notif_rationale">يحتاج Arc إلى إذن الإشعارات لعرض تقدّم التنزيل وتنبيهات الاكتمال.</string>
     <string name="segments_active">%1$d من %2$d اتصال</string>
+    <string name="open_no_app">لا يوجد تطبيق يستطيع فتح هذا الملف</string>
+    <string name="open_failed">تعذّر فتح الملف</string>
+    <string name="share_failed">تعذّرت مشاركة الملف</string>
+    <string name="file_not_found">الملف غير موجود</string>
     <string name="widget_status_idle">لا توجد تنزيلات نشطة</string>
     <string name="widget_desc">تقدّم التنزيل مع عناصر التحكم في الإيقاف المؤقت/الاستئناف</string>
     <string name="tile_label">Arc Downloads</string>

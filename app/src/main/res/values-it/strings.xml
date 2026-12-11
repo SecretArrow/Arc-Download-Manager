@@ -98,7 +98,6 @@
     <string name="details_retries">Tentativi</string>
     <string name="details_checksum">Checksum (SHA-256)</string>
     <string name="details_error">Errore</string>
-    <string name="details_open_folder">Apri cartella</string>
     <string name="details_added">Aggiunto</string>
     <string name="details_completed_at">Completato</string>
     <string name="empty_state_title">Ancora niente qui</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">Scuro</string>
     <string name="settings_dynamic_color">Colori dinamici (Material You)</string>
     <string name="settings_compact_rows">Righe download compatte</string>
+    <string name="settings_animations">Animazioni dell’interfaccia</string>
     <string name="settings_max_concurrent">Download simultanei</string>
     <string name="settings_max_segments">Connessioni max per file</string>
     <string name="settings_auto_segments">Rileva più parti automaticamente</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">I tentativi non riusciti vengono ritentati ogni 30 s prima di essere contrassegnati come non riusciti</string>
     <string name="settings_retries">Tentativi di riprova automatici</string>
     <string name="settings_notify_complete">Notifiche di completamento</string>
+    <string name="settings_notify_failure">Notifiche di errore</string>
+    <string name="settings_notifications_off">Notifiche disattivate</string>
+    <string name="settings_notifications_off_hint">Arc non può mostrare l’avanzamento dei download o gli avvisi. Consenti le notifiche ad Arc nelle impostazioni di sistema.</string>
+    <string name="settings_notifications_open">Apri impostazioni di sistema</string>
     <string name="settings_bandwidth_limit">Limite di velocità (KB/s, 0 = illimitato)</string>
     <string name="settings_connect_timeout">Timeout connessione (s)</string>
     <string name="settings_read_timeout">Timeout lettura (s)</string>
     <string name="settings_default_destination">Destinazione predefinita</string>
     <string name="settings_storage_usage">Utilizzo dell\\u2019archiviazione</string>
-    <string name="settings_cleanup_temp">Pulisci file temporanei</string>
     <string name="settings_sha256_after">Calcola SHA-256 al completamento</string>
     <string name="settings_export_prefs">Esporta preferenze</string>
     <string name="settings_reset">Ripristina impostazioni</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">Stato</string>
     <string name="notif_channel_status_desc">Download completati e non riusciti</string>
     <string name="notif_title_active">%1$d download • %2$s</string>
+    <string name="notif_title_finishing">Completamento di %1$d download…</string>
     <string name="notif_pause_all">Metti in pausa tutto</string>
     <string name="notif_resume_all">Riprendi tutto</string>
     <string name="notif_cancel_all">Annulla tutto</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">Mancano circa %1$s</string>
     <string name="permission_notif_rationale">Arc richiede l\\u2019autorizzazione per le notifiche per mostrare l\\u2019avanzamento dei download e gli avvisi di completamento.</string>
     <string name="segments_active">%1$d connessioni su %2$d</string>
+    <string name="open_no_app">Nessuna app può aprire questo file</string>
+    <string name="open_failed">Impossibile aprire il file</string>
+    <string name="share_failed">Impossibile condividere il file</string>
+    <string name="file_not_found">File non trovato</string>
     <string name="widget_status_idle">Nessun download attivo</string>
     <string name="widget_desc">Avanzamento del download con controlli di pausa e ripresa</string>
     <string name="tile_label">Arc Downloads</string>

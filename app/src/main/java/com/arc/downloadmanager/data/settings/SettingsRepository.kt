@@ -33,6 +33,7 @@ class SettingsRepository
             val AUTO_RESUME = booleanPreferencesKey("auto_resume")
             val AUTO_RETRY = booleanPreferencesKey("auto_retry")
             val NOTIFY_COMPLETION = booleanPreferencesKey("notify_completion")
+            val NOTIFY_FAILURE = booleanPreferencesKey("notify_failure")
             val RETRY_ATTEMPTS = intPreferencesKey("retry_attempts")
             val CONNECT_TIMEOUT = intPreferencesKey("connect_timeout_sec")
             val READ_TIMEOUT = intPreferencesKey("read_timeout_sec")
@@ -50,7 +51,7 @@ class SettingsRepository
             val DESKTOP_DEFAULT = booleanPreferencesKey("desktop_mode_default")
             val PRIVATE_DEFAULT = booleanPreferencesKey("private_by_default")
             val COMPUTE_SHA256 = booleanPreferencesKey("compute_sha256")
-            val AUTO_CLEANUP_TEMP = booleanPreferencesKey("auto_cleanup_temp")
+            val NOTIF_PERMISSION_REQUESTED = booleanPreferencesKey("notif_permission_requested")
             val AUTO_RENAME_DUPLICATES = booleanPreferencesKey("auto_rename_duplicates")
             val APP_LOCK = booleanPreferencesKey("app_lock")
             val DEFAULT_DESTINATION = stringPreferencesKey("default_destination_uri")
@@ -66,6 +67,7 @@ class SettingsRepository
                     autoResume = p[Keys.AUTO_RESUME] ?: true,
                     autoRetry = p[Keys.AUTO_RETRY] ?: true,
                     notifyCompletion = p[Keys.NOTIFY_COMPLETION] ?: true,
+                    notifyFailure = p[Keys.NOTIFY_FAILURE] ?: true,
                     retryAttempts = p[Keys.RETRY_ATTEMPTS] ?: 5,
                     connectTimeoutSec = p[Keys.CONNECT_TIMEOUT] ?: 15,
                     readTimeoutSec = p[Keys.READ_TIMEOUT] ?: 30,
@@ -85,7 +87,6 @@ class SettingsRepository
                     desktopModeDefault = p[Keys.DESKTOP_DEFAULT] ?: false,
                     privateByDefault = p[Keys.PRIVATE_DEFAULT] ?: false,
                     computeSha256 = p[Keys.COMPUTE_SHA256] ?: false,
-                    autoCleanupTemp = p[Keys.AUTO_CLEANUP_TEMP] ?: true,
                     autoRenameDuplicates = p[Keys.AUTO_RENAME_DUPLICATES] ?: false,
                     appLock = p[Keys.APP_LOCK] ?: false,
                     defaultDestinationUri = p[Keys.DEFAULT_DESTINATION],
@@ -107,6 +108,14 @@ class SettingsRepository
         suspend fun setAutoRetry(value: Boolean) = edit { it[Keys.AUTO_RETRY] = value }
 
         suspend fun setNotifyCompletion(value: Boolean) = edit { it[Keys.NOTIFY_COMPLETION] = value }
+
+        suspend fun setNotifyFailure(value: Boolean) = edit { it[Keys.NOTIFY_FAILURE] = value }
+
+        /** True once POST_NOTIFICATIONS has been requested once (never re-prompt after that). */
+        val notifPermissionRequested: Flow<Boolean> =
+            context.dataStore.data.map { p -> p[Keys.NOTIF_PERMISSION_REQUESTED] ?: false }
+
+        suspend fun markNotifPermissionRequested() = edit { it[Keys.NOTIF_PERMISSION_REQUESTED] = true }
 
         suspend fun setRetryAttempts(value: Int) = edit { it[Keys.RETRY_ATTEMPTS] = value.coerceIn(0, 20) }
 
@@ -141,8 +150,6 @@ class SettingsRepository
         suspend fun setPrivateByDefault(value: Boolean) = edit { it[Keys.PRIVATE_DEFAULT] = value }
 
         suspend fun setComputeSha256(value: Boolean) = edit { it[Keys.COMPUTE_SHA256] = value }
-
-        suspend fun setAutoCleanupTemp(value: Boolean) = edit { it[Keys.AUTO_CLEANUP_TEMP] = value }
 
         suspend fun setAutoRenameDuplicates(value: Boolean) = edit { it[Keys.AUTO_RENAME_DUPLICATES] = value }
 

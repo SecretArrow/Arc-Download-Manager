@@ -98,7 +98,6 @@
     <string name="details_retries">Số lần thử lại</string>
     <string name="details_checksum">Tổng kiểm tra (SHA-256)</string>
     <string name="details_error">Lỗi</string>
-    <string name="details_open_folder">Mở thư mục</string>
     <string name="details_added">Đã thêm</string>
     <string name="details_completed_at">Đã hoàn tất</string>
     <string name="empty_state_title">Chưa có gì ở đây</string>
@@ -135,6 +134,7 @@
     <string name="settings_theme_dark">Tối</string>
     <string name="settings_dynamic_color">Màu sắc động (Material You)</string>
     <string name="settings_compact_rows">Dòng tải xuống nhỏ gọn</string>
+    <string name="settings_animations">Hoạt ảnh giao diện</string>
     <string name="settings_max_concurrent">Số lượt tải xuống đồng thời</string>
     <string name="settings_max_segments">Số kết nối tối đa mỗi tệp</string>
     <string name="settings_auto_segments">Tự động phát hiện tải nhiều phân đoạn</string>
@@ -144,12 +144,15 @@
     <string name="settings_auto_retry_hint">Các lần thử thất bại sẽ được thử lại mỗi 30 giây trước khi được đánh dấu là thất bại</string>
     <string name="settings_retries">Số lần tự động thử lại</string>
     <string name="settings_notify_complete">Thông báo hoàn tất</string>
+    <string name="settings_notify_failure">Thông báo thất bại</string>
+    <string name="settings_notifications_off">Thông báo đã bị tắt</string>
+    <string name="settings_notifications_off_hint">Arc không thể hiển thị tiến độ tải xuống hoặc cảnh báo. Hãy cấp quyền thông báo cho Arc trong cài đặt hệ thống.</string>
+    <string name="settings_notifications_open">Mở cài đặt hệ thống</string>
     <string name="settings_bandwidth_limit">Giới hạn tốc độ (KB/s, 0 = không giới hạn)</string>
     <string name="settings_connect_timeout">Hết thời gian chờ kết nối (giây)</string>
     <string name="settings_read_timeout">Hết thời gian chờ đọc (giây)</string>
     <string name="settings_default_destination">Vị trí lưu mặc định</string>
     <string name="settings_storage_usage">Mức sử dụng bộ nhớ</string>
-    <string name="settings_cleanup_temp">Dọn dẹp tệp tạm thời</string>
     <string name="settings_sha256_after">Tính SHA-256 sau khi hoàn tất</string>
     <string name="settings_export_prefs">Xuất tùy chọn cài đặt</string>
     <string name="settings_reset">Đặt lại cài đặt</string>
@@ -170,6 +173,7 @@
     <string name="notif_channel_status">Trạng thái</string>
     <string name="notif_channel_status_desc">Lượt tải xuống đã hoàn tất và thất bại</string>
     <string name="notif_title_active">%1$d lượt tải xuống • %2$s</string>
+    <string name="notif_title_finishing">Đang hoàn tất %1$d lượt tải xuống…</string>
     <string name="notif_pause_all">Tạm dừng tất cả</string>
     <string name="notif_resume_all">Tiếp tục tất cả</string>
     <string name="notif_cancel_all">Hủy tất cả</string>
@@ -215,6 +219,10 @@
     <string name="eta_format">Còn khoảng %1$s</string>
     <string name="permission_notif_rationale">Arc cần quyền thông báo để hiển thị tiến độ tải xuống và cảnh báo hoàn tất.</string>
     <string name="segments_active">%1$d/%2$d kết nối</string>
+    <string name="open_no_app">Không có ứng dụng nào có thể mở tệp này</string>
+    <string name="open_failed">Không thể mở tệp</string>
+    <string name="share_failed">Không thể chia sẻ tệp</string>
+    <string name="file_not_found">Không tìm thấy tệp</string>
     <string name="widget_status_idle">Không có lượt tải xuống nào đang chạy</string>
     <string name="widget_desc">Tiến độ tải xuống với các nút tạm dừng/tiếp tục</string>
     <string name="tile_label">Arc Downloads</string>

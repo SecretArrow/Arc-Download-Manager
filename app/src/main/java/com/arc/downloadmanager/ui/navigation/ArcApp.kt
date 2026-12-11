@@ -1,5 +1,7 @@
 package com.arc.downloadmanager.ui.navigation
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -37,6 +39,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -44,6 +50,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.arc.downloadmanager.R
+import com.arc.downloadmanager.data.settings.SettingsRepository
 import com.arc.downloadmanager.ui.browser.BrowserScreen
 import com.arc.downloadmanager.ui.downloads.DownloadDetailScreen
 import com.arc.downloadmanager.ui.files.FilesScreen
@@ -51,6 +58,12 @@ import com.arc.downloadmanager.ui.home.HomeScreen
 import com.arc.downloadmanager.ui.settings.SettingsScreen
 import com.arc.downloadmanager.ui.stats.StatsScreen
 import com.arc.downloadmanager.ui.vault.VaultScreen
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import javax.inject.Inject
 
 object Routes {
     const val HOME = "home"
@@ -71,9 +84,21 @@ private data class Destination(
     val unselectedIcon: androidx.compose.ui.graphics.vector.ImageVector,
 )
 
+/** Exposes the "Animations" preference so navigation can skip transitions when off. */
+@HiltViewModel
+class ArcAppViewModel
+    @Inject
+    constructor(settingsRepository: SettingsRepository) : ViewModel() {
+        val animations: StateFlow<Boolean> =
+            settingsRepository.settings
+                .map { it.animations }
+                .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    }
+
 @Composable
-fun ArcApp() {
+fun ArcApp(viewModel: ArcAppViewModel = hiltViewModel()) {
     val navController = rememberNavController()
+    val animations by viewModel.animations.collectAsStateWithLifecycle()
     val destinations =
         listOf(
             Destination(Routes.HOME, R.string.nav_home, Icons.Filled.Home, Icons.Outlined.Home),
@@ -135,7 +160,7 @@ fun ArcApp() {
         // screen's Scaffold/TopAppBar applies the status-bar inset, so system insets are
         // consumed exactly once (no double padding, no content under system bars).
         Scaffold(bottomBar = bottomBar, contentWindowInsets = WindowInsets(0.dp)) { padding ->
-            ArcNavHost(navController, Modifier.padding(padding))
+            ArcNavHost(navController, Modifier.padding(padding), animations)
         }
     } else {
         Scaffold(contentWindowInsets = WindowInsets(0.dp)) { padding ->
@@ -148,7 +173,7 @@ fun ArcApp() {
                     .navigationBarsPadding(),
             ) {
                 rail()
-                ArcNavHost(navController, Modifier.padding(padding))
+                ArcNavHost(navController, Modifier.padding(padding), animations)
             }
         }
     }
@@ -169,16 +194,22 @@ private fun navigateTo(
 private fun ArcNavHost(
     navController: NavHostController,
     modifier: Modifier = Modifier,
+    animations: Boolean = true,
 ) {
     Box(modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
             startDestination = Routes.HOME,
-            // Soft cross-fade with a subtle vertical drift — modern app-tab feel, no jarring jumps.
-            enterTransition = { fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 24 } },
-            exitTransition = { fadeOut(tween(150)) },
-            popEnterTransition = { fadeIn(tween(220)) },
-            popExitTransition = { fadeOut(tween(150)) + slideOutVertically(tween(150)) { it / 24 } },
+            // Soft cross-fade with a subtle vertical drift — modern app-tab feel, no jarring
+            // jumps. The "Animations" setting swaps these for instant cuts (reduced motion).
+            enterTransition = {
+                if (animations) fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 24 } else EnterTransition.None
+            },
+            exitTransition = { if (animations) fadeOut(tween(150)) else ExitTransition.None },
+            popEnterTransition = { if (animations) fadeIn(tween(220)) else EnterTransition.None },
+            popExitTransition = {
+                if (animations) fadeOut(tween(150)) + slideOutVertically(tween(150)) { it / 24 } else ExitTransition.None
+            },
         ) {
             composable(Routes.HOME) {
                 HomeScreen(

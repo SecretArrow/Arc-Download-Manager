@@ -2,7 +2,6 @@
 
 package com.arc.downloadmanager.ui.downloads
 
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,9 +17,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Pause
@@ -62,11 +61,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arc.downloadmanager.R
 import com.arc.downloadmanager.data.db.DownloadEntity
 import com.arc.downloadmanager.domain.model.DownloadStatus
-import com.arc.downloadmanager.engine.FilenameDetector
 import com.arc.downloadmanager.engine.torrent.TorrentFileInfo
 import com.arc.downloadmanager.ui.components.TaskActions
 import com.arc.downloadmanager.ui.components.statusColor
 import com.arc.downloadmanager.ui.components.statusLabelRes
+import com.arc.downloadmanager.util.FileIntents
 import com.arc.downloadmanager.util.Format
 import com.arc.downloadmanager.util.ShareUris
 
@@ -348,7 +347,7 @@ private fun ActionRow(
             onClick = { if (entity.archivedAt == null) viewModel.archive() else viewModel.restore() },
         ) {
             Icon(
-                if (entity.archivedAt == null) Icons.Filled.Archive else Icons.Filled.Unarchive,
+                if (entity.archivedAt == null) Icons.Filled.Inventory2 else Icons.Filled.Unarchive,
                 contentDescription = null,
             )
             Text(
@@ -361,22 +360,22 @@ private fun ActionRow(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = {
-                    runCatching {
-                        // Multi-file torrents store several URIs (newline-joined); open the first.
-                        val uri = ShareUris.split(entity.finalUri).firstOrNull() ?: return@runCatching
-                        val safe = ShareUris.accessible(context, uri)
-                        val intent =
-                            Intent(Intent.ACTION_VIEW).apply {
-                                setDataAndType(
-                                    safe,
-                                    FilenameDetector.guessMime(entity.filename)
-                                        ?: FilenameDetector.guessMime(safe.lastPathSegment ?: "")
-                                        ?: entity.mimeType
-                                        ?: "*/*",
-                                )
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            }
-                        context.startActivity(intent)
+                    // Multi-file torrents store several URIs (newline-joined); open the first.
+                    val uri =
+                        ShareUris.split(entity.finalUri).firstOrNull()?.let { ShareUris.accessibleOrNull(context, it) }
+                    if (uri == null) {
+                        toast(context, R.string.file_not_found)
+                        return@Button
+                    }
+                    when (
+                        FileIntents.launch(
+                            context,
+                            FileIntents.viewIntent(uri, entity.filename, entity.mimeType),
+                        )
+                    ) {
+                        FileIntents.LaunchResult.Ok -> Unit
+                        FileIntents.LaunchResult.NoApp -> toast(context, R.string.open_no_app)
+                        FileIntents.LaunchResult.Failed -> toast(context, R.string.open_failed)
                     }
                 },
             ) {
@@ -385,25 +384,22 @@ private fun ActionRow(
             }
             OutlinedButton(
                 onClick = {
-                    runCatching {
-                        val uris = ShareUris.split(entity.finalUri).map { ShareUris.accessible(context, it) }
-                        if (uris.isEmpty()) return@runCatching
-                        val mime = FilenameDetector.guessMime(entity.filename) ?: entity.mimeType ?: "*/*"
-                        val intent =
-                            if (uris.size == 1) {
-                                Intent(Intent.ACTION_SEND).apply {
-                                    type = mime
-                                    putExtra(Intent.EXTRA_STREAM, uris.first())
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-                            } else {
-                                Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-                                    type = mime
-                                    putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-                            }
-                        context.startActivity(Intent.createChooser(intent, null))
+                    val uris =
+                        ShareUris.split(entity.finalUri).mapNotNull { ShareUris.accessibleOrNull(context, it) }
+                    if (uris.isEmpty()) {
+                        toast(context, R.string.file_not_found)
+                        return@OutlinedButton
+                    }
+                    val names = if (uris.size == 1) listOf(entity.filename) else uris.mapNotNull { it.lastPathSegment }
+                    when (
+                        FileIntents.launch(
+                            context,
+                            FileIntents.shareIntent(uris, names, entity.mimeType),
+                        )
+                    ) {
+                        FileIntents.LaunchResult.Ok -> Unit
+                        FileIntents.LaunchResult.NoApp -> toast(context, R.string.open_no_app)
+                        FileIntents.LaunchResult.Failed -> toast(context, R.string.share_failed)
                     }
                 },
             ) {
@@ -608,3 +604,10 @@ private fun friendlyError(
         com.arc.downloadmanager.engine.DownloadError.CANCELED.name -> stringResource(R.string.error_canceled)
         else -> stringResource(R.string.error_unknown, detail ?: code)
     }
+
+private fun toast(
+    context: android.content.Context,
+    res: Int,
+) {
+    android.widget.Toast.makeText(context, res, android.widget.Toast.LENGTH_SHORT).show()
+}

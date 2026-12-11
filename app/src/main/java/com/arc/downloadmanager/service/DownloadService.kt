@@ -10,14 +10,17 @@ import androidx.core.app.ServiceCompat
 import com.arc.downloadmanager.data.db.DownloadEntity
 import com.arc.downloadmanager.domain.model.DownloadStatus
 import com.arc.downloadmanager.engine.DownloadEngine
+import com.arc.downloadmanager.engine.DownloadError
 import com.arc.downloadmanager.engine.store.DownloadStore
 import com.arc.downloadmanager.util.SpeedTracker
 import com.arc.downloadmanager.widget.ArcWidgetProvider
+import com.arc.downloadmanager.worker.NetworkRecoveryWorker
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -47,21 +50,20 @@ class DownloadService : Service() {
     lateinit var notifications: NotificationHelper
 
     @Inject
-    lateinit var settingsRepository: com.arc.downloadmanager.data.settings.SettingsRepository
-
-    @Inject
     lateinit var quotaGuard: QuotaGuard
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val speedTracker = SpeedTracker()
-    private val announcedTerminal = mutableSetOf<String>()
     private var startedInForeground = false
     private var observing = false
-    private var notifyCompletion = true
 
     /** Snapshot of tasks that are active or runnable, refreshed on every store emission. */
     @Volatile
     private var lastRunnableIds: Set<String> = emptySet()
+
+    /** Latest full table snapshot; the poster loop samples it at most once per second. */
+    @Volatile
+    private var latestSnapshot: List<DownloadEntity> = emptyList()
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -97,7 +99,7 @@ class DownloadService : Service() {
 
     private fun startInForegroundIfNeeded() {
         if (startedInForeground) return
-        val notification = notifications.aggregateNotification(0, 0, 0, 0, emptyList(), anyActive = false)
+        val notification = notifications.aggregateNotification(activeTasks = emptyList(), speedBps = 0)
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 // Use the SAME id as the live aggregate notification: the platform-required
@@ -167,49 +169,41 @@ class DownloadService : Service() {
     private fun observeOnce() {
         if (observing) return
         observing = true
+        // Snapshot collector: cheap bookkeeping only, so the 2-10 Room emissions per second
+        // the engine produces while transferring never translate into notification spam.
         scope.launch {
-            settingsRepository.settings.collect { settings -> notifyCompletion = settings.notifyCompletion }
-        }
-        scope.launch {
-            store.observeAll().collectLatest { all ->
+            store.observeAll().collect { all ->
+                latestSnapshot = all
                 lastRunnableIds = all.filter { it.status.isActive || it.status.isRunningCandidate }.map { it.id }.toSet()
+            }
+        }
+        // Poster loop: samples the snapshot at most once per second (binder-friendly), keeps
+        // the aggregate notification truthful during the finishing phase (MERGING/VERIFYING —
+        // no fake "0 B/s", no dead Resume action), and stops the service once idle.
+        scope.launch {
+            while (true) {
+                delay(POST_INTERVAL_MS)
+                val all = latestSnapshot
                 val active = all.filter { it.status.isActive }
-                val running = active.filter { it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.CONNECTING }
-                val downloaded = running.sumOf { it.downloadedBytes }
-                val total = running.sumOf { it.totalBytes.coerceAtLeast(0) }
-                val speed = running.sumOf { speedTracker.record(it.id, it.downloadedBytes) }
                 if (active.isEmpty()) {
                     ArcWidgetProvider.push(applicationContext, all)
                     notifications.cancelAggregate()
                     stopSelf()
-                } else {
-                    startInForegroundIfNeeded()
-                    ArcWidgetProvider.push(applicationContext, all)
-                    notifications.postAggregate(
-                        notifications.aggregateNotification(
-                            activeCount = active.size,
-                            downloadedBytes = downloaded,
-                            totalBytes = total,
-                            speedBps = speed,
-                            activeTasks = active,
-                            anyActive = running.isNotEmpty(),
-                        ),
-                    )
+                    continue
                 }
-                all.forEach { entity -> announceTransition(entity) }
+                startInForegroundIfNeeded()
+                ArcWidgetProvider.push(applicationContext, all)
+                val speed =
+                    active
+                        .filter { it.status == DownloadStatus.DOWNLOADING || it.status == DownloadStatus.CONNECTING }
+                        .sumOf { speedTracker.record(it.id, it.downloadedBytes) }
+                notifications.postAggregate(
+                    notifications.aggregateNotification(
+                        activeTasks = active,
+                        speedBps = speed,
+                    ),
+                )
             }
-        }
-    }
-
-    private fun announceTransition(entity: DownloadEntity) {
-        when (entity.status) {
-            DownloadStatus.COMPLETED -> {
-                if (announcedTerminal.add(entity.id) && notifyCompletion) notifications.postCompleted(entity)
-            }
-            DownloadStatus.FAILED -> {
-                if (announcedTerminal.add(entity.id)) notifications.postFailed(entity)
-            }
-            else -> announcedTerminal.remove(entity.id)
         }
     }
 
@@ -224,6 +218,9 @@ class DownloadService : Service() {
         const val ACTION_PAUSE_ALL = "com.arc.downloadmanager.PAUSE_ALL"
         const val ACTION_RESUME_ALL = "com.arc.downloadmanager.RESUME_ALL"
         const val ACTION_CANCEL_ALL = "com.arc.downloadmanager.CANCEL_ALL"
+
+        /** The aggregate notification is re-posted at most this often (progress churn guard). */
+        private const val POST_INTERVAL_MS = 1_000L
 
         fun start(context: Context) {
             val intent = Intent(context, DownloadService::class.java)
@@ -262,6 +259,25 @@ class DownloadServiceController
                     lastActiveCount = count
                     if (count > 0) {
                         safeStart()
+                    }
+                }
+            }
+            scope.launch {
+                // Auto-retry after process death: whenever tasks sit in WAITING_NETWORK, arm a
+                // WorkManager worker with a connectivity constraint so the process is relaunched
+                // (and the queue re-pumped) the moment the internet comes back — no app open
+                // needed. The change guard keeps this a no-op while the need is unchanged, so
+                // the 2-10 table emissions per second during transfers cost nothing.
+                var lastNeedsConnected = false
+                var lastNeedsUnmetered = false
+                store.observeAll().collect { all ->
+                    val waiting = all.filter { it.status == DownloadStatus.WAITING_NETWORK }
+                    val needsConnected = waiting.isNotEmpty()
+                    val needsUnmetered = waiting.any { it.errorCode == DownloadError.WIFI_REQUIRED.name }
+                    if (needsConnected != lastNeedsConnected || needsUnmetered != lastNeedsUnmetered) {
+                        lastNeedsConnected = needsConnected
+                        lastNeedsUnmetered = needsUnmetered
+                        if (needsConnected) NetworkRecoveryWorker.ensureScheduled(context, needsUnmetered)
                     }
                 }
             }

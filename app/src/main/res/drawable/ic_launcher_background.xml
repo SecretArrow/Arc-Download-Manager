@@ -5,7 +5,7 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Diagonal indigo -> violet -> fuchsia gradient backdrop -->
+    <!-- Deep diagonal indigo -> violet -> pink gradient backdrop -->
     <path android:pathData="M0,0 L108,0 L108,108 L0,108 Z">
         <aapt:attr name="android:fillColor">
             <gradient
@@ -14,9 +14,9 @@
                 android:startY="0"
                 android:endX="108"
                 android:endY="108">
-                <item android:offset="0.0" android:color="#FF4F46E5" />
-                <item android:offset="0.55" android:color="#FF7C3AED" />
-                <item android:offset="1.0" android:color="#FFC026D3" />
+                <item android:offset="0.0" android:color="#FF312E81" />
+                <item android:offset="0.55" android:color="#FF6D28D9" />
+                <item android:offset="1.0" android:color="#FFDB2777" />
             </gradient>
         </aapt:attr>
     </path>
