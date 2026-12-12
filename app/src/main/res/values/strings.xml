@@ -88,6 +88,11 @@
     <string name="hero_failed_count">%1$d failed</string>
     <string name="view_compact">Compact</string>
     <string name="view_detailed">Detailed</string>
+    <string name="view_minimal">Minimal</string>
+    <string name="option_auto">Auto</string>
+    <string name="priority_low">Low</string>
+    <string name="priority_normal">Normal</string>
+    <string name="priority_high">High</string>
 
     <!-- Files -->
     <string name="files_category_all">All</string>
@@ -151,7 +156,14 @@
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_dynamic_color">Dynamic color (Material You)</string>
-    <string name="settings_compact_rows">Compact download rows</string>
+    <string name="settings_list_style">List style</string>
+    <string name="settings_app_icon">App icon</string>
+    <string name="icon_style_orbit">Orbit</string>
+    <string name="icon_style_nebula">Nebula</string>
+    <string name="icon_style_ocean">Ocean</string>
+    <string name="icon_style_sunset">Sunset</string>
+    <string name="icon_style_emerald">Emerald</string>
+    <string name="icon_style_graphite">Graphite</string>
     <string name="settings_animations">Interface animations</string>
     <string name="settings_max_concurrent">Simultaneous downloads</string>
     <string name="settings_max_segments">Max connections per file</string>
@@ -273,6 +285,13 @@
     <string name="edit_invalid_filename">File name cannot be empty</string>
     <string name="edit_hint">Changing the URL discards partial progress for this task.</string>
     <string name="edit_rejected">This task can\u2019t be edited right now. Pause it first (completed tasks can\u2019t be edited).</string>
+    <string name="edit_network_label">Network</string>
+    <string name="wifi_policy_auto">Auto</string>
+    <string name="wifi_policy_wifi">Wi-Fi</string>
+    <string name="wifi_policy_any">Any</string>
+    <string name="edit_wifi_hint">Applies immediately \u2014 a running task pauses itself when the network no longer matches. \u201CAny\u201D overrides the global Wi-Fi-only setting.</string>
+    <string name="edit_segments_hint">Changing the connection count after a partial download restarts it from zero.</string>
+    <string name="edit_locked_hint">Pause the task to change the URL or connections.</string>
     <string name="delete_task_title">Delete task</string>
     <string name="delete_task_message">Remove \u201C%s\u201D from the list?</string>
     <string name="delete_selection_title">Delete selected tasks</string>

@@ -3,6 +3,8 @@ package com.arc.downloadmanager.engine.store
 import com.arc.downloadmanager.data.db.DownloadEntity
 import com.arc.downloadmanager.data.db.SegmentEntity
 import com.arc.downloadmanager.domain.model.DownloadStatus
+import com.arc.downloadmanager.domain.model.Priority
+import com.arc.downloadmanager.domain.model.TaskWifiPolicy
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -79,6 +81,21 @@ interface DownloadStore {
         id: String,
         url: String,
         filename: String,
+    )
+
+    /**
+     * Applies an Edit-task save: a targeted column update (URL, filename, Wi-Fi policy,
+     * pinned-name flag, segment plan, priority) that never touches progress/status columns,
+     * so concurrent runner writes are safe.
+     */
+    suspend fun updateOptions(
+        id: String,
+        url: String,
+        filename: String,
+        wifiPolicy: TaskWifiPolicy?,
+        filenamePinned: Boolean,
+        segmentsPlanned: Int,
+        priority: Priority,
     )
 
     suspend fun totalDownloadedBytes(): Long

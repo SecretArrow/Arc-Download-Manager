@@ -46,8 +46,13 @@ class SettingsRepository
             val OVERWRITE_POLICY = stringPreferencesKey("overwrite_policy")
             val THEME = stringPreferencesKey("theme")
             val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
-            val COMPACT_ROWS = booleanPreferencesKey("compact_rows")
+            val LIST_STYLE = stringPreferencesKey("list_style")
+            val APP_ICON = stringPreferencesKey("app_icon")
             val ANIMATIONS = booleanPreferencesKey("animations")
+
+            /** Read-only legacy alias of [LIST_STYLE] (the pre-3.1 "compact rows" boolean). */
+            val LEGACY_COMPACT_ROWS = booleanPreferencesKey("compact_rows")
+
             val DESKTOP_DEFAULT = booleanPreferencesKey("desktop_mode_default")
             val PRIVATE_DEFAULT = booleanPreferencesKey("private_by_default")
             val COMPUTE_SHA256 = booleanPreferencesKey("compute_sha256")
@@ -82,7 +87,12 @@ class SettingsRepository
                             ?: OverwritePolicy.RENAME,
                     theme = p[Keys.THEME]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
                     dynamicColor = p[Keys.DYNAMIC_COLOR] ?: true,
-                    compactRows = p[Keys.COMPACT_ROWS] ?: false,
+                    // Legacy migration: users of the old "compact rows" boolean keep their
+                    // tighter rows as COMPACT the first time the new three-way style is read.
+                    listStyle =
+                        p[Keys.LIST_STYLE]?.let { runCatching { ListStyle.valueOf(it) }.getOrNull() }
+                            ?: if (p[Keys.LEGACY_COMPACT_ROWS] == true) ListStyle.COMPACT else ListStyle.DETAILED,
+                    appIcon = p[Keys.APP_ICON]?.let { runCatching { AppIconStyle.valueOf(it) }.getOrNull() } ?: AppIconStyle.ORBIT,
                     animations = p[Keys.ANIMATIONS] ?: true,
                     desktopModeDefault = p[Keys.DESKTOP_DEFAULT] ?: false,
                     privateByDefault = p[Keys.PRIVATE_DEFAULT] ?: false,
@@ -141,7 +151,9 @@ class SettingsRepository
 
         suspend fun setDynamicColor(value: Boolean) = edit { it[Keys.DYNAMIC_COLOR] = value }
 
-        suspend fun setCompactRows(value: Boolean) = edit { it[Keys.COMPACT_ROWS] = value }
+        suspend fun setListStyle(value: ListStyle) = edit { it[Keys.LIST_STYLE] = value.name }
+
+        suspend fun setAppIcon(value: AppIconStyle) = edit { it[Keys.APP_ICON] = value.name }
 
         suspend fun setAnimations(value: Boolean) = edit { it[Keys.ANIMATIONS] = value }
 

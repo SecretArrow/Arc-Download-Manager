@@ -11,6 +11,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -73,6 +75,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -85,6 +89,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.arc.downloadmanager.BuildConfig
 import com.arc.downloadmanager.R
+import com.arc.downloadmanager.data.settings.AppIconStyle
+import com.arc.downloadmanager.data.settings.ListStyle
 import com.arc.downloadmanager.data.settings.OverwritePolicy
 import com.arc.downloadmanager.data.settings.ThemeMode
 import com.arc.downloadmanager.data.update.UpdateInfo
@@ -247,7 +253,11 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                         },
                     )
                 }
-                Text(stringResource(R.string.settings_overwrite_policy), style = MaterialTheme.typography.labelMedium)
+                Text(
+                    text = stringResource(R.string.settings_overwrite_policy),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf(
                         OverwritePolicy.RENAME to R.string.settings_overwrite_rename,
@@ -378,7 +388,29 @@ fun SettingsScreen(viewModel: SettingsViewModel = hiltViewModel()) {
                     }
                 }
                 SwitchRow(stringResource(R.string.settings_dynamic_color), settings.dynamicColor, viewModel::setDynamicColor)
-                SwitchRow(stringResource(R.string.settings_compact_rows), settings.compactRows, viewModel::setCompactRows)
+                Text(
+                    text = stringResource(R.string.settings_list_style),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                // Same label-to-content gap as the app-icon row below.
+                Spacer(Modifier.height(8.dp))
+                val listStyles =
+                    listOf(
+                        ListStyle.DETAILED to R.string.view_detailed,
+                        ListStyle.COMPACT to R.string.view_compact,
+                        ListStyle.MINIMAL to R.string.view_minimal,
+                    )
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    listStyles.forEachIndexed { index, (style, label) ->
+                        SegmentedButton(
+                            selected = settings.listStyle == style,
+                            onClick = { viewModel.setListStyle(style) },
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = listStyles.size),
+                        ) { Text(stringResource(label)) }
+                    }
+                }
+                AppIconRow(selected = settings.appIcon, onSelect = viewModel::setAppIcon)
                 SwitchRow(stringResource(R.string.settings_animations), settings.animations, viewModel::setAnimations)
             }
 
@@ -717,6 +749,100 @@ private fun NotificationsOffBanner(onOpenSettings: () -> Unit) {
             )
             TextButton(onClick = onOpenSettings) {
                 Text(stringResource(R.string.settings_notifications_open))
+            }
+        }
+    }
+}
+
+/**
+ * Preview gradients for the launcher-icon variants. Keep in sync with the
+ * drawable/ic_launcher_bg_*.xml resources used by the manifest activity-aliases.
+ */
+private fun iconPreviewBrush(style: AppIconStyle): Brush =
+    Brush.linearGradient(
+        when (style) {
+            AppIconStyle.ORBIT -> listOf(Color(0xFF312E81), Color(0xFF6D28D9), Color(0xFFDB2777))
+            AppIconStyle.NEBULA -> listOf(Color(0xFF1E293B), Color(0xFF312E81), Color(0xFF7C3AED))
+            AppIconStyle.OCEAN -> listOf(Color(0xFF082F49), Color(0xFF0369A1), Color(0xFF22D3EE))
+            AppIconStyle.SUNSET -> listOf(Color(0xFF831843), Color(0xFFDB2777), Color(0xFFF0A159))
+            AppIconStyle.EMERALD -> listOf(Color(0xFF022C22), Color(0xFF047857), Color(0xFF34D399))
+            AppIconStyle.GRAPHITE -> listOf(Color(0xFF0B0B12), Color(0xFF26263A), Color(0xFF3F3F5C))
+        },
+    )
+
+private fun iconStyleLabel(style: AppIconStyle): Int =
+    when (style) {
+        AppIconStyle.ORBIT -> R.string.icon_style_orbit
+        AppIconStyle.NEBULA -> R.string.icon_style_nebula
+        AppIconStyle.OCEAN -> R.string.icon_style_ocean
+        AppIconStyle.SUNSET -> R.string.icon_style_sunset
+        AppIconStyle.EMERALD -> R.string.icon_style_emerald
+        AppIconStyle.GRAPHITE -> R.string.icon_style_graphite
+    }
+
+/** Launcher-icon style picker: a horizontally scrolling row of live previews. */
+@Composable
+private fun AppIconRow(
+    selected: AppIconStyle,
+    onSelect: (AppIconStyle) -> Unit,
+) {
+    Column {
+        Text(
+            text = stringResource(R.string.settings_app_icon),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            AppIconStyle.entries.forEach { style ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    val isSelected = selected == style
+                    Box(
+                        modifier =
+                            Modifier
+                                .size(52.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(iconPreviewBrush(style))
+                                .border(
+                                    width = if (isSelected) 2.5.dp else 1.dp,
+                                    color =
+                                        if (isSelected) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.outlineVariant
+                                        },
+                                    shape = RoundedCornerShape(14.dp),
+                                )
+                                .clickable { onSelect(style) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        // The shared white "Arc Orbit" foreground scales exactly like the
+                        // real adaptive icon (mark inside the 108dp canvas safe zone).
+                        Image(
+                            painter = painterResource(R.drawable.ic_launcher_foreground),
+                            contentDescription = stringResource(iconStyleLabel(style)),
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(iconStyleLabel(style)),
+                        style = MaterialTheme.typography.labelSmall,
+                        color =
+                            if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }

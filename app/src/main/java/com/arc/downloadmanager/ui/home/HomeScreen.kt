@@ -79,7 +79,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -96,6 +95,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -122,17 +122,6 @@ fun HomeScreen(
     val activeConflict by viewModel.activeConflict.collectAsStateWithLifecycle()
     var showAdd by rememberSaveable { mutableStateOf(false) }
     var addSheetUrl by rememberSaveable { mutableStateOf("") }
-    var viewMode by rememberSaveable { mutableIntStateOf(1) } // 0 compact, 1 detailed
-    // "Compact rows" in Settings is the persisted default for this screen's view switch:
-    // seed it once when settings arrive, then let the in-screen switch own the value (and
-    // write changes back so the choice survives restarts).
-    var viewModeSeeded by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(settings.compactRows) {
-        if (!viewModeSeeded) {
-            viewModeSeeded = true
-            viewMode = if (settings.compactRows) 0 else 1
-        }
-    }
     var showSearch by rememberSaveable { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showSortMenu by remember { mutableStateOf(false) }
@@ -300,7 +289,7 @@ fun HomeScreen(
                 items(ui.attention, key = { "attn-${it.id}" }) { entity ->
                     DownloadRow(
                         entity = entity,
-                        compact = true,
+                        style = settings.listStyle,
                         onClick = { rowClick(viewModel, entity.id, onOpenDetail) },
                         onPauseResume = { viewModel.resume(entity.id) },
                         onCancel = { viewModel.cancel(entity.id) },
@@ -350,20 +339,21 @@ fun HomeScreen(
                                     if (ui.filter == HomeFilter.ARCHIVED) R.string.home_archived_downloads else R.string.home_active_downloads,
                                 ),
                             style = MaterialTheme.typography.titleMedium,
+                            // The view-mode switch can be wide in some locales: keep the
+                            // header to one line instead of wrapping around it.
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
                         if (!ui.inSelectionMode) {
-                            ViewModeSwitch(viewMode) {
-                                viewMode = it
-                                viewModel.setCompactRows(it == 0)
-                            }
+                            ViewModeSwitch(settings.listStyle) { viewModel.setListStyle(it) }
                         }
                     }
                 }
                 items(ui.visibleDownloads, key = { it.id }) { entity ->
                     DownloadRow(
                         entity = entity,
-                        compact = viewMode == 0,
+                        style = settings.listStyle,
                         onClick = { rowClick(viewModel, entity.id, onOpenDetail) },
                         onPauseResume = {
                             if (entity.status.isActive) viewModel.pause(entity.id) else viewModel.resume(entity.id)
@@ -388,7 +378,7 @@ fun HomeScreen(
                 items(ui.recentCompleted, key = { "recent-${it.id}" }) { entity ->
                     DownloadRow(
                         entity = entity,
-                        compact = true,
+                        style = settings.listStyle,
                         onClick = { onOpenDetail(entity.id) },
                         onPauseResume = {},
                         onCancel = {},
@@ -1034,19 +1024,22 @@ private fun SectionHeader(
 
 @Composable
 private fun ViewModeSwitch(
-    selected: Int,
-    onSelect: (Int) -> Unit,
+    selected: com.arc.downloadmanager.data.settings.ListStyle,
+    onSelect: (com.arc.downloadmanager.data.settings.ListStyle) -> Unit,
 ) {
+    val options =
+        listOf(
+            com.arc.downloadmanager.data.settings.ListStyle.DETAILED to R.string.view_detailed,
+            com.arc.downloadmanager.data.settings.ListStyle.COMPACT to R.string.view_compact,
+            com.arc.downloadmanager.data.settings.ListStyle.MINIMAL to R.string.view_minimal,
+        )
     SingleChoiceSegmentedButtonRow {
-        SegmentedButton(
-            selected = selected == 0,
-            onClick = { onSelect(0) },
-            shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-        ) { Text(stringResource(R.string.view_compact)) }
-        SegmentedButton(
-            selected = selected == 1,
-            onClick = { onSelect(1) },
-            shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-        ) { Text(stringResource(R.string.view_detailed)) }
+        options.forEachIndexed { index, (style, label) ->
+            SegmentedButton(
+                selected = selected == style,
+                onClick = { onSelect(style) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+            ) { Text(stringResource(label)) }
+        }
     }
 }

@@ -6,7 +6,9 @@ import com.arc.downloadmanager.data.repository.DownloadRepository
 import com.arc.downloadmanager.data.repository.ExportResult
 import com.arc.downloadmanager.data.repository.ImportResult
 import com.arc.downloadmanager.data.repository.TaskBackup
+import com.arc.downloadmanager.data.settings.AppIconStyle
 import com.arc.downloadmanager.data.settings.EngineSettings
+import com.arc.downloadmanager.data.settings.ListStyle
 import com.arc.downloadmanager.data.settings.OverwritePolicy
 import com.arc.downloadmanager.data.settings.SettingsRepository
 import com.arc.downloadmanager.data.settings.ThemeMode
@@ -155,7 +157,9 @@ class SettingsViewModel
 
         fun setDynamicColor(value: Boolean) = launch { settingsRepository.setDynamicColor(value) }
 
-        fun setCompactRows(value: Boolean) = launch { settingsRepository.setCompactRows(value) }
+        fun setListStyle(value: ListStyle) = launch { settingsRepository.setListStyle(value) }
+
+        fun setAppIcon(value: AppIconStyle) = launch { settingsRepository.setAppIcon(value) }
 
         fun setAnimations(value: Boolean) = launch { settingsRepository.setAnimations(value) }
 
@@ -175,7 +179,8 @@ class SettingsViewModel
             launch {
                 settingsRepository.setTheme(ThemeMode.SYSTEM)
                 settingsRepository.setDynamicColor(true)
-                settingsRepository.setCompactRows(false)
+                settingsRepository.setListStyle(ListStyle.DETAILED)
+                settingsRepository.setAppIcon(AppIconStyle.ORBIT)
                 settingsRepository.setMaxConcurrentFiles(3)
                 settingsRepository.setMaxSegmentsPerFile(4)
                 settingsRepository.setRetryAttempts(5)

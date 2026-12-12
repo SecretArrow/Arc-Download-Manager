@@ -296,9 +296,9 @@ class HomeViewModel
             sort.value = value
         }
 
-        /** Persists the Home view-mode switch so "Compact rows" and this screen agree. */
-        fun setCompactRows(value: Boolean) {
-            viewModelScope.launch { settingsRepository.setCompactRows(value) }
+        /** Persists the Home view-style switch so Settings and this screen agree. */
+        fun setListStyle(value: com.arc.downloadmanager.data.settings.ListStyle) {
+            viewModelScope.launch { settingsRepository.setListStyle(value) }
         }
 
         // Selection ------------------------------------------------------------
@@ -349,12 +349,15 @@ class HomeViewModel
 
         fun saveEdit(
             id: String,
-            url: String,
+            url: String?,
             filename: String,
+            wifiPolicy: com.arc.downloadmanager.domain.model.TaskWifiPolicy,
+            segmentsPlanned: Int,
+            priority: com.arc.downloadmanager.domain.model.Priority,
             onDone: (Boolean) -> Unit,
         ) {
             viewModelScope.launch {
-                onDone(repository.setTaskMeta(id, url, filename))
+                onDone(repository.updateTask(id, url, filename, wifiPolicy, segmentsPlanned, priority))
             }
         }
 

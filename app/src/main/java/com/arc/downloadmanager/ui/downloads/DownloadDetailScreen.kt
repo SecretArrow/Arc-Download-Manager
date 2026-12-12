@@ -90,7 +90,15 @@ fun DownloadDetailScreen(
         contentWindowInsets = WindowInsets(0.dp),
         topBar = {
             TopAppBar(
-                title = { Text(entity?.filename ?: "") },
+                // Filenames are user/engine generated and can be very long: keep the
+                // collapsed title to one line instead of growing the app bar.
+                title = {
+                    Text(
+                        entity?.filename ?: "",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
@@ -190,10 +198,13 @@ fun DownloadDetailScreen(
     if (showEditDialog && entity != null) {
         EditDownloadSheet(
             entity = entity,
+            saving = state.editSaving,
             onDismiss = { showEditDialog = false },
-            onSave = { url, filename ->
+            onSave = { url, filename, wifiPolicy, segments, priority ->
                 showEditDialog = false
-                viewModel.saveEdit(url, filename) { saved -> editSavedToast = !saved }
+                viewModel.saveEdit(url, filename, wifiPolicy, segments, priority) { saved ->
+                    editSavedToast = !saved
+                }
             },
         )
     }
@@ -486,7 +497,6 @@ private fun InfoSection(
             )
         }
     }
-    Spacer(Modifier.height(4.dp))
 }
 
 /** Per-file download selection for magnet tasks (switches Priority.DEFAULT vs Priority.IGNORE). */

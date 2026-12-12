@@ -1,6 +1,7 @@
 package com.arc.downloadmanager.data.db
 
 import com.arc.downloadmanager.domain.model.DownloadStatus
+import com.arc.downloadmanager.domain.model.Priority
 import com.arc.downloadmanager.engine.store.DownloadStore
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -83,6 +84,25 @@ class RoomDownloadStore
             url: String,
             filename: String,
         ) = downloadDao.updateMeta(id, url, filename)
+
+        override suspend fun updateOptions(
+            id: String,
+            url: String,
+            filename: String,
+            wifiPolicy: com.arc.downloadmanager.domain.model.TaskWifiPolicy?,
+            filenamePinned: Boolean,
+            segmentsPlanned: Int,
+            priority: Priority,
+        ) = downloadDao.updateOptions(
+            id = id,
+            url = url,
+            filename = filename,
+            wifiPolicy = wifiPolicy?.name,
+            filenamePinned = filenamePinned,
+            segmentsPlanned = segmentsPlanned,
+            segmentsAuto = segmentsPlanned <= 0,
+            priority = priority.name,
+        )
 
         override suspend fun totalDownloadedBytes(): Long = downloadDao.totalDownloadedBytes()
 

@@ -8,6 +8,8 @@ import com.arc.downloadmanager.domain.model.ConflictAction
 import com.arc.downloadmanager.domain.model.DownloadRequest
 import com.arc.downloadmanager.domain.model.DownloadSource
 import com.arc.downloadmanager.domain.model.DownloadStatus
+import com.arc.downloadmanager.domain.model.Priority
+import com.arc.downloadmanager.domain.model.TaskWifiPolicy
 import com.arc.downloadmanager.engine.CollisionPolicy
 import com.arc.downloadmanager.engine.CookieScopePolicy
 import com.arc.downloadmanager.engine.DownloadEngine
@@ -109,7 +111,8 @@ class DownloadRepository
                     priority = request.priority,
                     segmentsPlanned = request.segments,
                     segmentsAuto = request.segments <= 0,
-                    wifiOnly = request.wifiOnly ?: settings.wifiOnly,
+                    wifiOnly = request.wifiPolicy == null && (request.wifiOnly ?: settings.wifiOnly),
+                    wifiPolicy = request.wifiPolicy,
                     referer = request.referer,
                     userAgent = request.userAgent,
                     cookies = request.cookies,
@@ -259,11 +262,15 @@ class DownloadRepository
             archived: Boolean,
         ) = engine.archive(ids, archived)
 
-        suspend fun setTaskMeta(
+        /** Applies an Edit-task save (URL / filename / Wi-Fi policy / segments / priority). */
+        suspend fun updateTask(
             id: String,
-            url: String,
-            filename: String,
-        ): Boolean = engine.setTaskMeta(id, url, filename)
+            url: String? = null,
+            filename: String? = null,
+            wifiPolicy: TaskWifiPolicy = TaskWifiPolicy.INHERIT,
+            segmentsPlanned: Int = 0,
+            priority: Priority = Priority.NORMAL,
+        ): Boolean = engine.updateTask(id, url, filename, wifiPolicy, segmentsPlanned, priority)
 
         suspend fun defaultSettings(): EngineSettings = settingsRepository.snapshot()
 

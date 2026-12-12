@@ -28,6 +28,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
+import com.arc.downloadmanager.data.settings.AppIconStyle
 import com.arc.downloadmanager.data.settings.SettingsRepository
 import com.arc.downloadmanager.data.settings.ThemeMode
 import com.arc.downloadmanager.service.DownloadServiceController
@@ -57,11 +58,12 @@ class MainViewModel
             val theme: ThemeMode = ThemeMode.SYSTEM,
             val dynamicColor: Boolean = true,
             val appLock: Boolean = false,
+            val appIcon: AppIconStyle = AppIconStyle.ORBIT,
         )
 
         val state: StateFlow<UiState> =
             settingsRepository.settings
-                .map { UiState(theme = it.theme, dynamicColor = it.dynamicColor, appLock = it.appLock) }
+                .map { UiState(theme = it.theme, dynamicColor = it.dynamicColor, appLock = it.appLock, appIcon = it.appIcon) }
                 .stateIn(viewModelScope, SharingStarted.Eagerly, UiState())
     }
 
@@ -75,6 +77,9 @@ class MainActivity : FragmentActivity() {
 
     @Inject
     lateinit var settingsRepository: SettingsRepository
+
+    @Inject
+    lateinit var iconStyleApplier: com.arc.downloadmanager.util.IconStyleApplier
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -130,6 +135,9 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                 }
+                // Launcher-icon variant: reconciled at every process start AND applied live
+                // when the user picks another style in Settings (activity-alias switching).
+                LaunchedEffect(state.appIcon) { iconStyleApplier.apply(state.appIcon) }
                 if (locked) {
                     var fallback by remember { mutableStateOf(false) }
                     var message by remember { mutableStateOf<String?>(null) }

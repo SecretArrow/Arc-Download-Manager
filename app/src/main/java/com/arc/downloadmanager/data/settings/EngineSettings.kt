@@ -30,7 +30,10 @@ data class EngineSettings(
     val overwritePolicy: OverwritePolicy = OverwritePolicy.RENAME,
     val theme: ThemeMode = ThemeMode.SYSTEM,
     val dynamicColor: Boolean = true,
-    val compactRows: Boolean = false,
+    /** Density of the downloads list (Settings + Home quick switch, persisted). */
+    val listStyle: ListStyle = ListStyle.DETAILED,
+    /** Chosen launcher icon variant (activity-alias switching). */
+    val appIcon: AppIconStyle = AppIconStyle.ORBIT,
     val animations: Boolean = true,
     val desktopModeDefault: Boolean = false,
     val privateByDefault: Boolean = false,
@@ -48,3 +51,36 @@ data class EngineSettings(
 enum class OverwritePolicy { RENAME, SKIP, REPLACE }
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+/** Downloads-list density. */
+enum class ListStyle {
+    /** Full rows: icon, name, size line, speed/ETA, status pill, actions, progress bar. */
+    DETAILED,
+
+    /** Toned-down rows: no speed line, flat background, tighter padding. */
+    COMPACT,
+
+    /** One-line rows: icon, name, percentage, thin progress bar — actions live in the detail screen. */
+    MINIMAL,
+}
+
+/** Launcher icon variant (switched via activity-alias + PackageManager). */
+enum class AppIconStyle {
+    /** The default "Arc Orbit" mark on the indigo-violet-pink gradient. */
+    ORBIT,
+
+    /** Deep-space blue to violet. */
+    NEBULA,
+
+    /** Deep navy to cyan. */
+    OCEAN,
+
+    /** Rose to orange. */
+    SUNSET,
+
+    /** Deep green to mint. */
+    EMERALD,
+
+    /** Near-black graphite with the white mark. */
+    GRAPHITE,
+}

@@ -37,7 +37,14 @@ private class TransferSource(
 )
 
 /** In-memory control channel used to pause or cancel a running task promptly. */
-class TaskControl {
+class TaskControl(
+    /** Per-task network policy snapshot at launch; the engine updates it on Edit-task saves. */
+    @Volatile var wifiPolicy: com.arc.downloadmanager.domain.model.TaskWifiPolicy? = null,
+    /** Legacy pre-3.1 per-task Wi-Fi flag (OR-ed with the global setting while INHERIT). */
+    @Volatile var legacyWifiOnly: Boolean = false,
+    /** Resolved "must be on Wi-Fi/Ethernet" flag, checked by every transfer loop. */
+    @Volatile var wifiOnlyRequired: Boolean = false,
+) {
     @Volatile
     var pauseRequested: Boolean = false
 
@@ -59,7 +66,7 @@ sealed interface TaskOutcome {
     data class Failed(val error: DownloadError, val message: String?, val retryAfterSec: Long? = null) : TaskOutcome
 }
 
-enum class PauseReason { USER, NO_NETWORK, LOW_STORAGE, QUOTA }
+enum class PauseReason { USER, NO_NETWORK, WIFI_REQUIRED, LOW_STORAGE, QUOTA }
 
 /** Result of opening the initial HTTP stream for a task. */
 private sealed interface StreamOpen {
@@ -184,7 +191,14 @@ class TaskRunner
                     opened.contentLength >= 0 -> opened.contentLength + startOffset
                     else -> -1L
                 }
-            val bestName = opened.dispositionFilename?.let { FilenameDetector.sanitize(it) } ?: entity.filename
+            val bestName =
+                if (entity.filenamePinned) {
+                    // The user renamed this task manually: never let a server-provided name
+                    // (Content-Disposition) silently revert it on a later attempt.
+                    entity.filename
+                } else {
+                    opened.dispositionFilename?.let { FilenameDetector.sanitize(it) } ?: entity.filename
+                }
             val updated =
                 entity.copy(
                     finalUrl = opened.finalUrl,
@@ -478,6 +492,12 @@ class TaskRunner
                     engine.pause(entity.url)
                     return TaskOutcome.Paused(PauseReason.NO_NETWORK)
                 }
+                if (control.wifiOnlyRequired && !networkMonitor.isOnWifi.value) {
+                    // Edit-task switched this running torrent to Wi-Fi-only (or the global
+                    // setting changed): park it until Wi-Fi/Ethernet returns.
+                    engine.pause(entity.url)
+                    return TaskOutcome.Paused(PauseReason.WIFI_REQUIRED)
+                }
                 val snap = engine.snapshot(entity.url)
                 if (snap == null) {
                     metadataWaitMs += TORRENT_POLL_MS
@@ -672,6 +692,10 @@ class TaskRunner
                                     store.updateProgress(entity.id, written, totalBytes)
                                     return TaskOutcome.Paused(PauseReason.NO_NETWORK)
                                 }
+                                if (control.wifiOnlyRequired && !networkMonitor.isOnWifi.value) {
+                                    store.updateProgress(entity.id, written, totalBytes)
+                                    return TaskOutcome.Paused(PauseReason.WIFI_REQUIRED)
+                                }
                             }
                         }
                     }
@@ -837,6 +861,7 @@ class TaskRunner
                                 written == WriteResult.Canceled -> SegmentResult.Canceled
                                 written == WriteResult.Paused -> SegmentResult.Paused(PauseReason.USER)
                                 written == WriteResult.NoNetwork -> SegmentResult.Paused(PauseReason.NO_NETWORK)
+                                written == WriteResult.WifiHold -> SegmentResult.Paused(PauseReason.WIFI_REQUIRED)
                                 written == WriteResult.LowStorage -> SegmentResult.Paused(PauseReason.LOW_STORAGE)
                                 written == WriteResult.Truncated -> SegmentResult.Failed(DownloadError.IO_ERROR, "Segment closed early")
                                 written is WriteResult.Done -> {
@@ -936,6 +961,9 @@ class TaskRunner
 
             data object NoNetwork : WriteResult
 
+            /** The task now requires Wi-Fi/Ethernet (per-task policy or global setting). */
+            data object WifiHold : WriteResult
+
             data object LowStorage : WriteResult
 
             data object Truncated : WriteResult
@@ -994,6 +1022,7 @@ class TaskRunner
                                 lastFlush = now
                                 store.updateSegmentProgress(entity.id, segment.index, written, DownloadStatus.DOWNLOADING)
                                 if (!networkMonitor.isOnline.value) return WriteResult.NoNetwork
+                                if (control.wifiOnlyRequired && !networkMonitor.isOnWifi.value) return WriteResult.WifiHold
                                 // Aggregate-aware check: remaining bytes across all segments plus
                                 // the staging+final copy headroom (2x total when known).
                                 val remainingAll =
@@ -1067,7 +1096,7 @@ class TaskRunner
                     onStatus = { store.updateStatus(id, it) },
                     onPlanned = { count -> store.getById(id)?.let { store.update(it.copy(segmentsPlanned = count)) } },
                     onProgress = { done, total -> store.updateProgress(id, done, total) },
-                    isOnline = { networkMonitor.isOnline.value },
+                    isOnline = { networkMonitor.isOnline.value && !(control.wifiOnlyRequired && !networkMonitor.isOnWifi.value) },
                     hasFreeSpace = { storage.hasFreeSpace(it) },
                     limiter = BandwidthLimiter { connectedLimit(speedLimitHolder.limitKBps) },
                 )
@@ -1476,6 +1505,11 @@ class TaskRunner
                             when (outcome.reason) {
                                 PauseReason.USER -> DownloadStatus.PAUSED
                                 PauseReason.NO_NETWORK -> if (settings.autoResume) DownloadStatus.WAITING_NETWORK else DownloadStatus.PAUSED
+                                // Wi-Fi holds always park in WAITING_NETWORK: unlike a plain
+                                // disconnect, the constraint clears on its own once Wi-Fi returns,
+                                // so the task should wake even with auto-resume off (matching
+                                // canStartNow's gate for queued tasks).
+                                PauseReason.WIFI_REQUIRED -> DownloadStatus.WAITING_NETWORK
                                 PauseReason.LOW_STORAGE -> DownloadStatus.WAITING_STORAGE
                                 // Android 15+ stopped the dataSync foreground service (6 h / 24 h quota).
                                 // Stay PAUSED so tasks do not auto-restart while the quota is exhausted;
@@ -1485,10 +1519,11 @@ class TaskRunner
                         // With auto-resume off, persist WHY the task paused so the UI can say
                         // "Paused — no network connection" instead of a bare "Paused".
                         val errorCode =
-                            if (status == DownloadStatus.PAUSED && outcome.reason == PauseReason.NO_NETWORK) {
-                                DownloadError.NETWORK_UNAVAILABLE.name
-                            } else {
-                                null
+                            when {
+                                status == DownloadStatus.PAUSED && outcome.reason == PauseReason.NO_NETWORK ->
+                                    DownloadError.NETWORK_UNAVAILABLE.name
+                                outcome.reason == PauseReason.WIFI_REQUIRED -> DownloadError.WIFI_REQUIRED.name
+                                else -> null
                             }
                         store.updateStatus(id, status, errorCode, null)
                     }

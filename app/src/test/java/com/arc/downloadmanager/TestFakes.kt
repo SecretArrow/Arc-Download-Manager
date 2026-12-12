@@ -4,6 +4,8 @@ import com.arc.downloadmanager.data.db.DownloadEntity
 import com.arc.downloadmanager.data.db.SegmentEntity
 import com.arc.downloadmanager.data.settings.EngineSettings
 import com.arc.downloadmanager.domain.model.DownloadStatus
+import com.arc.downloadmanager.domain.model.Priority
+import com.arc.downloadmanager.domain.model.TaskWifiPolicy
 import com.arc.downloadmanager.engine.ConnectivityView
 import com.arc.downloadmanager.engine.CookieProvider
 import com.arc.downloadmanager.engine.EngineSettingsSource
@@ -144,6 +146,30 @@ class InMemoryDownloadStore : DownloadStore {
     ): Unit =
         synchronized(mutex) {
             downloads[id]?.let { downloads[id] = it.copy(url = url, filename = filename) }
+        }
+
+    override suspend fun updateOptions(
+        id: String,
+        url: String,
+        filename: String,
+        wifiPolicy: TaskWifiPolicy?,
+        filenamePinned: Boolean,
+        segmentsPlanned: Int,
+        priority: Priority,
+    ): Unit =
+        synchronized(mutex) {
+            downloads[id]?.let {
+                downloads[id] =
+                    it.copy(
+                        url = url,
+                        filename = filename,
+                        wifiPolicy = wifiPolicy,
+                        filenamePinned = filenamePinned,
+                        segmentsPlanned = segmentsPlanned,
+                        segmentsAuto = segmentsPlanned <= 0,
+                        priority = priority,
+                    )
+            }
         }
 
     override suspend fun totalDownloadedBytes(): Long = synchronized(mutex) { downloads.values.sumOf { it.downloadedBytes } }

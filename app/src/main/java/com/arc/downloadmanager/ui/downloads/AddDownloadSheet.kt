@@ -32,9 +32,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
@@ -60,6 +57,8 @@ import com.arc.downloadmanager.domain.model.Destination
 import com.arc.downloadmanager.domain.model.DownloadRequest
 import com.arc.downloadmanager.domain.model.Priority
 import com.arc.downloadmanager.engine.CookieScopePolicy
+import com.arc.downloadmanager.ui.components.PriorityRow
+import com.arc.downloadmanager.ui.components.SegmentsRow
 
 /**
  * Add-download bottom sheet with single and batch modes, advanced options in an expandable
@@ -183,10 +182,18 @@ fun AddDownloadSheet(
                         Icon(Icons.Filled.FolderOpen, contentDescription = stringResource(R.string.action_choose_folder))
                     }
                 }
-                Text(stringResource(R.string.add_segments), style = androidx.compose.material3.MaterialTheme.typography.labelMedium)
-                SegmentsRow(segments) { segments = it }
-                Text(stringResource(R.string.add_priority), style = androidx.compose.material3.MaterialTheme.typography.labelMedium)
-                PriorityRow(priority) { priority = it }
+                Text(
+                    stringResource(R.string.add_segments),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                SegmentsRow(selected = segments, onChange = { segments = it })
+                Text(
+                    stringResource(R.string.add_priority),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                PriorityRow(selected = Priority.fromValue(priority), onChange = { priority = it.value })
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.add_wifi_only), modifier = Modifier.weight(1f))
                     Switch(checked = wifiOnly, onCheckedChange = { wifiOnly = it })
@@ -204,7 +211,11 @@ fun AddDownloadSheet(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    Text(stringResource(R.string.ua_label), style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        stringResource(R.string.ua_label),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -392,50 +403,6 @@ private fun ProtocolBadges(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SegmentsRow(
-    selected: Int,
-    onChange: (Int) -> Unit,
-) {
-    val options = listOf(0 to "Auto", 2 to "2", 4 to "4", 8 to "8", 16 to "16")
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, (value, label) ->
-            SegmentedButton(
-                selected = selected == value,
-                onClick = { onChange(value) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-            ) {
-                Text(label)
-            }
-        }
-    }
-}
-
-@Composable
-private fun PriorityRow(
-    selected: Int,
-    onChange: (Int) -> Unit,
-) {
-    val options = listOf(0, 1, 2)
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, value ->
-            SegmentedButton(
-                selected = selected == value,
-                onClick = { onChange(value) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-            ) {
-                Text(
-                    when (value) {
-                        0 -> "Low"
-                        2 -> "High"
-                        else -> "Normal"
-                    },
                 )
             }
         }

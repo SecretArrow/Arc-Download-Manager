@@ -4,6 +4,8 @@ import com.arc.downloadmanager.data.db.DownloadEntity
 import com.arc.downloadmanager.data.settings.EngineSettings
 import com.arc.downloadmanager.domain.model.ConflictAction
 import com.arc.downloadmanager.domain.model.DownloadStatus
+import com.arc.downloadmanager.domain.model.Priority
+import com.arc.downloadmanager.domain.model.TaskWifiPolicy
 import com.arc.downloadmanager.engine.store.DownloadStore
 import com.arc.downloadmanager.engine.torrent.TorrentEngine
 import kotlinx.coroutines.CoroutineScope
@@ -98,6 +100,17 @@ class DownloadEngine
                 combine(settingsRepository.settings, networkMonitor.isMetered) { s, metered ->
                     if (metered) s.cellularLimitKBps.takeIf { it > 0 } ?: s.bandwidthLimitKBps else s.bandwidthLimitKBps
                 }.collect { speedLimitHolder.limitKBps = it }
+            }
+            scope.launch {
+                // Global Wi-Fi-only changes apply to RUNNING tasks too (not just queued ones):
+                // every live control re-resolves its requirement, and a task whose network
+                // suddenly violates it parks itself within one flush interval.
+                settingsRepository.settings.collect { s ->
+                    controls.values.forEach { control ->
+                        control.wifiOnlyRequired =
+                            TaskWifiPolicyResolver.requiresWifi(control.wifiPolicy, control.legacyWifiOnly, s.wifiOnly)
+                    }
+                }
             }
         }
 
@@ -260,54 +273,90 @@ class DownloadEngine
         }
 
         /**
-         * Replaces mutable task metadata (URL and/or filename). Rejected while the task is
-         * active or completed; when the URL changes, all partial data is discarded so the
-         * next start is consistent with the new source.
+         * Applies an Edit-task save: URL, filename, Wi-Fi policy, segment plan and/or priority.
+         *
+         * URL and segment-count changes require a fully stopped task (partial data is discarded
+         * on a URL change). Filename, Wi-Fi policy and priority are safe at any time — a running
+         * task adopts the new Wi-Fi policy within one flush interval and parks itself in
+         * WAITING_NETWORK/WIFI_REQUIRED when the current network violates it; a relaxed policy
+         * on a parked task wakes it immediately instead of waiting for the 15 s ticker.
          */
-        suspend fun setTaskMeta(
+        suspend fun updateTask(
             id: String,
-            url: String,
-            filename: String,
+            url: String? = null,
+            filename: String? = null,
+            wifiPolicy: TaskWifiPolicy = TaskWifiPolicy.INHERIT,
+            segmentsPlanned: Int = 0,
+            priority: Priority = Priority.NORMAL,
         ): Boolean {
-            // A winding-down coroutine may still write part files; edits are only safe once
-            // the runner has fully stopped (statuses above already imply no live control).
-            if (running.containsKey(id)) return false
             val entity = store.getById(id) ?: return false
-            when (
-                val verdict =
-                    TaskEditPolicy.evaluate(
-                        status = entity.status,
-                        oldUrl = entity.url,
-                        newUrl = url.trim(),
-                        newFilename = filename.trim(),
-                    )
-            ) {
-                is TaskEditPolicy.Verdict.Rejected -> return false
-                is TaskEditPolicy.Verdict.Allowed -> {
-                    val newUrl = url.trim()
-                    val newFilename = FilenameDetector.sanitize(filename.trim())
-                    store.updateMeta(id, newUrl, newFilename)
-                    if (verdict.resetProgress) {
-                        storage.cleanup(id)
-                        store.deleteSegments(id)
-                        val current = store.getById(id) ?: return true
-                        store.update(
-                            current.copy(
-                                downloadedBytes = 0L,
-                                resumable = false,
-                                acceptRanges = false,
-                                eTag = null,
-                                lastModified = null,
-                                finalUrl = null,
-                                errorCode = null,
-                                errorMessage = null,
-                            ),
-                        )
-                        store.updateProgress(id, 0L, current.totalBytes)
-                    }
-                    return true
-                }
+            val fields =
+                TaskEditPolicy.Fields(
+                    url = url?.trim()?.takeIf { it.isNotEmpty() },
+                    filename = filename?.trim()?.takeIf { it.isNotEmpty() },
+                    segmentsPlanned = segmentsPlanned,
+                )
+            val verdict = TaskEditPolicy.evaluate(entity.status, entity.url, entity.segmentsPlanned, fields)
+            if (verdict !is TaskEditPolicy.Verdict.Allowed) return false
+            // URL/segment edits additionally wait for any winding-down runner coroutine to
+            // fully stop, so it can never write part files for the old source afterwards.
+            val touchedRestartFields =
+                (fields.url != null && fields.url != entity.url) ||
+                    (fields.segmentsPlanned != null && fields.segmentsPlanned != entity.segmentsPlanned)
+            if (touchedRestartFields && running.containsKey(id)) return false
+
+            val settings = settingsRepository.snapshot()
+            val newFilename = fields.filename?.let { FilenameDetector.sanitize(it) } ?: entity.filename
+            // Once the user renames a task, server-provided names (Content-Disposition) must
+            // never silently revert it on a later attempt.
+            val pinned = entity.filenamePinned || (fields.filename != null && newFilename != entity.filename)
+            val newPolicy = if (wifiPolicy == TaskWifiPolicy.INHERIT) null else wifiPolicy
+
+            store.updateOptions(
+                id = id,
+                url = fields.url ?: entity.url,
+                filename = newFilename,
+                wifiPolicy = newPolicy,
+                filenamePinned = pinned,
+                segmentsPlanned = fields.segmentsPlanned ?: entity.segmentsPlanned,
+                priority = priority,
+            )
+            if (verdict.resetProgress) {
+                storage.cleanup(id)
+                store.deleteSegments(id)
+                storage.findStagedFile(id)?.delete()
+                val current = store.getById(id) ?: return true
+                store.update(
+                    current.copy(
+                        downloadedBytes = 0L,
+                        resumable = false,
+                        acceptRanges = false,
+                        eTag = null,
+                        lastModified = null,
+                        finalUrl = null,
+                        errorCode = null,
+                        errorMessage = null,
+                        // A CONFLICT row must not survive a URL change: its staged bytes belong
+                        // to the old source and are gone — requeue instead of offering a
+                        // "publish" that no longer has anything to publish.
+                        status = if (current.status == DownloadStatus.CONFLICT) DownloadStatus.QUEUED else current.status,
+                    ),
+                )
+                store.updateProgress(id, 0L, current.totalBytes)
             }
+
+            // Live enforcement: a running task adopts the new policy within one flush
+            // interval; relaxing it on a parked task wakes it right away.
+            val control = controls[id]
+            if (control != null) {
+                control.wifiPolicy = newPolicy
+                control.legacyWifiOnly = false
+                control.wifiOnlyRequired = TaskWifiPolicyResolver.requiresWifi(newPolicy, false, settings.wifiOnly)
+            } else {
+                wakeWaitingTasks()
+                schedule()
+            }
+            return true
         }
 
         /** Bulk delete of any tasks, optionally removing their finalized files too. */
@@ -415,7 +464,7 @@ class DownloadEngine
                     val notBefore = retryNotBefore[task.id] ?: 0L
                     if (System.currentTimeMillis() < notBefore) continue
                     if (!canStartNow(task, settings)) continue
-                    launchTask(task.id, settings)
+                    launchTask(task, settings)
                 }
             }
         }
@@ -437,7 +486,7 @@ class DownloadEngine
                 }
                 return false
             }
-            val wantsWifi = task.wifiOnly || settings.wifiOnly
+            val wantsWifi = TaskWifiPolicyResolver.requiresWifi(task.wifiPolicy, task.wifiOnly, settings.wifiOnly)
             if (wantsWifi && !networkMonitor.isOnWifi.value) {
                 // Persist WHY the task is held so the UI can say "Waiting for Wi-Fi" instead of
                 // the generic "Waiting for network" while cellular data is working fine.
@@ -474,10 +523,16 @@ class DownloadEngine
         }
 
         private fun launchTask(
-            id: String,
+            task: DownloadEntity,
             settings: EngineSettings,
         ) {
-            val control = TaskControl()
+            val id = task.id
+            val control =
+                TaskControl(
+                    wifiPolicy = task.wifiPolicy,
+                    legacyWifiOnly = task.wifiOnly,
+                    wifiOnlyRequired = TaskWifiPolicyResolver.requiresWifi(task.wifiPolicy, task.wifiOnly, settings.wifiOnly),
+                )
             controls[id] = control
             running[id] =
                 scope.launch {
@@ -555,7 +610,7 @@ class DownloadEngine
                 if (now < notBefore) return@forEach
                 if (entity.status == DownloadStatus.WAITING_NETWORK) {
                     if (!online) return@forEach
-                    if ((entity.wifiOnly || settings.wifiOnly) && !onWifi) return@forEach
+                    if (TaskWifiPolicyResolver.requiresWifi(entity.wifiPolicy, entity.wifiOnly, settings.wifiOnly) && !onWifi) return@forEach
                     if (!settings.autoResume && entity.errorCode != DownloadError.WIFI_REQUIRED.name) {
                         // Auto-resume was switched off after the task parked: keep it paused
                         // (with the reason persisted) instead of restarting on reconnect.

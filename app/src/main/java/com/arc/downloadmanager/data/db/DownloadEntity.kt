@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.arc.downloadmanager.domain.model.DownloadStatus
 import com.arc.downloadmanager.domain.model.Priority
+import com.arc.downloadmanager.domain.model.TaskWifiPolicy
 
 @Entity(tableName = "downloads")
 data class DownloadEntity(
@@ -31,6 +32,10 @@ data class DownloadEntity(
     val checksumSha256: String? = null,
     val expectedSha256: String? = null,
     val wifiOnly: Boolean = false,
+    /** Per-task network policy override; null = INHERIT (follow the global setting). */
+    val wifiPolicy: TaskWifiPolicy? = null,
+    /** True once the user renamed the task manually — server-provided names no longer override it. */
+    val filenamePinned: Boolean = false,
     val retryCount: Int = 0,
     val errorCode: String? = null,
     val errorMessage: String? = null,

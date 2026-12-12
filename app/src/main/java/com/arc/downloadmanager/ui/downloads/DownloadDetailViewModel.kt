@@ -55,6 +55,9 @@ class DownloadDetailViewModel
         /** Delete (task + optional file) in progress. */
         private val deleting = MutableStateFlow(false)
 
+        /** Edit-task save in progress (Save button spinner). */
+        private val editSaving = MutableStateFlow(false)
+
         val detail: StateFlow<DetailUiState> =
             combine(
                 repository.observeById(id),
@@ -66,8 +69,8 @@ class DownloadDetailViewModel
                     }
                 },
                 pendingAction,
-                combine(vaultSaving, deleting) { saving, deleting -> saving to deleting },
-            ) { entity, segments, _, pending, (saving, deleting) ->
+                combine(vaultSaving, deleting, editSaving) { saving, deleting, editing -> Triple(saving, deleting, editing) },
+            ) { entity, segments, _, pending, (saving, deleting, editing) ->
                 // Live smoothed speed while the task moves; drops history when terminal.
                 val speed =
                     if (entity != null && entity.status.isActive) {
@@ -96,6 +99,7 @@ class DownloadDetailViewModel
                     pendingAction = liveAction,
                     vaultSaving = saving,
                     deleting = deleting,
+                    editSaving = editing,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailUiState())
 
@@ -233,12 +237,30 @@ class DownloadDetailViewModel
         }
 
         fun saveEdit(
-            url: String,
+            url: String?,
             filename: String,
+            wifiPolicy: com.arc.downloadmanager.domain.model.TaskWifiPolicy,
+            segmentsPlanned: Int,
+            priority: com.arc.downloadmanager.domain.model.Priority,
             onResult: (Boolean) -> Unit,
         ) {
+            if (editSaving.value) return
+            editSaving.value = true
             viewModelScope.launch {
-                onResult(repository.setTaskMeta(id, url, filename))
+                try {
+                    onResult(
+                        repository.updateTask(
+                            id = id,
+                            url = url,
+                            filename = filename,
+                            wifiPolicy = wifiPolicy,
+                            segmentsPlanned = segmentsPlanned,
+                            priority = priority,
+                        ),
+                    )
+                } finally {
+                    editSaving.value = false
+                }
             }
         }
 
@@ -298,4 +320,6 @@ data class DetailUiState(
     val vaultSaving: Boolean = false,
     /** Delete in progress. */
     val deleting: Boolean = false,
+    /** Edit-task save in progress (Save button spinner). */
+    val editSaving: Boolean = false,
 )

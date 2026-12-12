@@ -409,7 +409,7 @@ fun BrowserScreen(viewModel: BrowserViewModel = hiltViewModel()) {
                                 showBookmarks = false
                             },
                             modifier = Modifier.weight(1f),
-                        ) { Text(bookmark.title, maxLines = 1) }
+                        ) { Text(bookmark.title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         IconButton(onClick = { viewModel.deleteBookmark(bookmark.url) }) {
                             Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.action_delete))
                         }
@@ -432,7 +432,7 @@ fun BrowserScreen(viewModel: BrowserViewModel = hiltViewModel()) {
                             showHistory = false
                         },
                     ) {
-                        Text(entry.title.ifBlank { entry.url }, maxLines = 1)
+                        Text(entry.title.ifBlank { entry.url }, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

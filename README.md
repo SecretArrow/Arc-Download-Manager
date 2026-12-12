@@ -153,12 +153,18 @@ inline (`sftp://user:pass@host/path`).
   decorative depth, gradient progress bars on every download row, a premium About card with
   developer credit, icon-led settings sections, smooth tab transitions, a tighter editorial
   type scale, dynamic color, a **System/Light/Dark theme switch** whose status-bar styling
-  follows the chosen mode (v3.0), compact/detailed list modes, and an adaptive
-  layout (NavigationBar on phones, NavigationRail on tablets).
-- **Full task management**: edit a task's URL and filename (validated per protocol; URL changes
-  discard partial progress safely), delete tasks with an optional "also delete the downloaded
-  file" step, and **archive** finished or paused tasks out of the queue — archived tasks never
-  auto-resume and stay out of widget stats until restored.
+  follows the chosen mode (v3.0), a three-way **Detailed / Compact / Minimal list
+  density** for the downloads list (v3.1 — minimal rows are single-line with a thin progress
+  bar; the choice is shared between Home and Settings), and an adaptive layout (NavigationBar
+  on phones, NavigationRail on tablets).
+- **Full task management (v3.1)**: the Edit-task sheet edits the filename, the per-task
+  **Wi-Fi policy (Auto / Wi-Fi only / Any network)**, the parallel-connection count and the
+  queue priority — all applicable **while the task is running** (a running task parks itself
+  in "Waiting for Wi-Fi" the moment its policy is violated, and wakes when the network
+  matches again). URL edits stay available for paused/failed tasks (validated per protocol;
+  URL changes discard partial progress safely). A manually renamed task never gets its name
+  reverted by a server's Content-Disposition. Delete tasks with an optional "also delete the
+  downloaded file" step, and **archive** finished or paused tasks out of the queue.
 - **Bulk actions**: long-press to enter selection mode, then select-all, archive/restore and
   delete (with optional file cleanup) in one go, plus one-tap "Clear finished".
 - **Search, filters and sorting**: instant search over filenames and URLs, status filter chips
@@ -169,8 +175,10 @@ inline (`sftp://user:pass@host/path`).
 - Per-category accent colors — images, video, audio, documents, archives and apps each get a
   distinct icon + hue in the download list and file library (color always paired with an icon).
 - Branded launcher experience: the **“Arc Orbit” mark (v3.0)** — a bold ring with a download
-  arrow on a deep indigo-violet-pink gradient — ships as an adaptive icon with a
-  **monochrome (themed) layer** for Android 13+ Material You and a matching splash on Android 12+.
+  arrow — ships as an adaptive icon with a **monochrome (themed) layer** for Android 13+
+  Material You and a matching splash on Android 12+. **Six icon styles (v3.1)** — Orbit,
+  Nebula, Ocean, Sunset, Emerald and Graphite — are switchable live from Settings via
+  activity-alias switching, with real previews in the picker.
 - **One consistent icon language (v3.0)**: icon-only actions and menus use the outlined set,
   labeled buttons use the filled set, and the notification/widget actions carry custom marks
   that match — no more mixed filled/outlined styles on the same screen.

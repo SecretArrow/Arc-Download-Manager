@@ -43,6 +43,21 @@ enum class Priority(val value: Int) {
     }
 }
 
+/**
+ * Per-task network policy overriding (or following) the global "Wi-Fi only" setting.
+ * Editable at any time — even while the task is running.
+ */
+enum class TaskWifiPolicy {
+    /** Follow the global Wi-Fi-only setting (the legacy per-task flag keeps its OR meaning). */
+    INHERIT,
+
+    /** Always require Wi-Fi/Ethernet, regardless of the global setting. */
+    WIFI_ONLY,
+
+    /** Allow any network, overriding a global Wi-Fi-only setting for this task. */
+    ANY_NETWORK,
+}
+
 /** Where the download originated from. */
 enum class DownloadSource {
     MANUAL,
@@ -85,6 +100,8 @@ data class DownloadRequest(
     val segments: Int = 0,
     val priority: Priority = Priority.NORMAL,
     val wifiOnly: Boolean? = null,
+    /** Explicit per-task network policy override (null = keep the legacy flag semantics). */
+    val wifiPolicy: TaskWifiPolicy? = null,
     val referer: String? = null,
     val userAgent: String? = null,
     val cookies: String? = null,

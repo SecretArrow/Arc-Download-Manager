@@ -50,13 +50,22 @@ object DatabaseModule {
             }
         }
 
+    /** v3 -> v4: per-task Wi-Fi policy override + manually-pinned filenames. Data-preserving. */
+    private val MIGRATION_3_4 =
+        object : androidx.room.migration.Migration(3, 4) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE downloads ADD COLUMN wifiPolicy TEXT DEFAULT NULL")
+                db.execSQL("ALTER TABLE downloads ADD COLUMN filenamePinned INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
     @Provides
     @Singleton
     fun provideDatabase(
         @ApplicationContext context: Context,
     ): ArcDatabase =
         Room.databaseBuilder(context, ArcDatabase::class.java, "arc_downloads.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .build()
 
     @Provides

@@ -114,6 +114,27 @@ interface DownloadDao {
         now: Long = System.currentTimeMillis(),
     )
 
+    /**
+     * Targeted column update for the Edit-task feature. Never writes progress/status columns,
+     * so a concurrent runner write can never be clobbered by a stale entity copy.
+     */
+    @Query(
+        "UPDATE downloads SET url = :url, filename = :filename, wifiPolicy = :wifiPolicy, " +
+            "filenamePinned = :filenamePinned, segmentsPlanned = :segmentsPlanned, " +
+            "segmentsAuto = :segmentsAuto, priority = :priority, updatedAt = :now WHERE id = :id",
+    )
+    suspend fun updateOptions(
+        id: String,
+        url: String,
+        filename: String,
+        wifiPolicy: String?,
+        filenamePinned: Boolean,
+        segmentsPlanned: Int,
+        segmentsAuto: Boolean,
+        priority: String,
+        now: Long = System.currentTimeMillis(),
+    )
+
     @Query("SELECT COALESCE(SUM(downloadedBytes),0) FROM downloads")
     suspend fun totalDownloadedBytes(): Long
 }

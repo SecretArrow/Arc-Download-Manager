@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.arc.downloadmanager.data.db.DownloadEntity
 import com.arc.downloadmanager.data.repository.FileCategory
 import com.arc.downloadmanager.data.repository.FileRepository
+import com.arc.downloadmanager.data.settings.ListStyle
 import com.arc.downloadmanager.domain.model.DownloadStatus
 import com.arc.downloadmanager.ui.theme.categoryAccent
 import com.arc.downloadmanager.ui.theme.categoryGradient
@@ -148,13 +149,16 @@ fun fileIcon(category: FileCategory): ImageVector =
 
 /**
  * One row in the download list: a rounded tonal card with an animated progress bar.
+ * Three densities via [style]: DETAILED (full), COMPACT (tighter, no speed line) and
+ * MINIMAL (single line: icon, name, percentage, thin bar — actions live in the detail
+ * screen except the CONFLICT resolver).
  * Supports single-selection mode (long-press to enter) and an optional archive action.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DownloadRow(
     entity: DownloadEntity,
-    compact: Boolean,
+    style: ListStyle,
     onClick: () -> Unit,
     onPauseResume: () -> Unit,
     onCancel: () -> Unit,
@@ -170,6 +174,8 @@ fun DownloadRow(
     pendingAction: String? = null,
     modifier: Modifier = Modifier,
 ) {
+    val compact = style == ListStyle.COMPACT
+    val minimal = style == ListStyle.MINIMAL
     val status = entity.status
     val percent = Format.percent(entity.downloadedBytes, entity.totalBytes)
     val active = status == DownloadStatus.DOWNLOADING || status == DownloadStatus.CONNECTING
@@ -179,29 +185,50 @@ fun DownloadRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = if (compact) 3.dp else 5.dp),
-        shape = RoundedCornerShape(18.dp),
+                .padding(
+                    // Minimal: 8dp outer + 8dp inner puts the row content on the same 16dp
+                    // margin as the section headers above it (card styles keep 12dp + card).
+                    horizontal = if (minimal) 8.dp else 12.dp,
+                    vertical =
+                        when {
+                            minimal -> 1.dp
+                            compact -> 3.dp
+                            else -> 5.dp
+                        },
+                ),
+        shape = RoundedCornerShape(if (minimal) 12.dp else 18.dp),
         color =
             when {
                 selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                compact -> Color.Transparent
+                compact || minimal -> Color.Transparent
                 else -> MaterialTheme.colorScheme.surfaceContainerLow
             },
-        tonalElevation = if (compact && !selected) 0.dp else 1.dp,
+        tonalElevation = if ((compact || minimal) && !selected) 0.dp else 1.dp,
     ) {
         Column(
             modifier =
                 Modifier
                     .fillMaxWidth()
                     .combinedClickable(onClick = onClick, onLongClick = onLongPress)
-                    .padding(horizontal = 14.dp, vertical = if (compact) 9.dp else 12.dp),
+                    .padding(
+                        horizontal = if (minimal) 8.dp else 14.dp,
+                        vertical =
+                            when {
+                                minimal -> 6.dp
+                                compact -> 9.dp
+                                else -> 12.dp
+                            },
+                    ),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(if (minimal) 10.dp else 12.dp),
+            ) {
                 Box(
                     modifier =
                         Modifier
-                            .size(46.dp)
-                            .clip(RoundedCornerShape(15.dp))
+                            .size(if (minimal) 34.dp else 46.dp)
+                            .clip(RoundedCornerShape(if (minimal) 10.dp else 15.dp))
                             .background(categoryGradient(accent)),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -215,150 +242,188 @@ fun DownloadRow(
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
                                 },
-                            modifier = Modifier.size(24.dp),
+                            modifier = Modifier.size(if (minimal) 20.dp else 24.dp),
                         )
                     } else {
                         Icon(
                             imageVector = fileIcon(category),
                             contentDescription = null,
                             tint = accent,
-                            modifier = Modifier.size(22.dp),
+                            modifier = Modifier.size(if (minimal) 18.dp else 22.dp),
                         )
                     }
                 }
                 Column(Modifier.weight(1f)) {
                     Text(
                         text = entity.filename,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = if (minimal) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        text =
-                            buildString {
-                                append(Format.bytes(entity.downloadedBytes))
-                                if (entity.totalBytes > 0) {
-                                    append(" / ")
-                                    append(Format.bytes(entity.totalBytes))
-                                    if (percent >= 0) append("  \u00B7  $percent%")
-                                }
-                            },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (!compact && active) {
-                        val ctx = androidx.compose.ui.platform.LocalContext.current
+                    if (!minimal) {
                         Text(
                             text =
-                                listOfNotNull(
-                                    com.arc.downloadmanager.util.Format.speed(ctx, speedBps),
-                                    com.arc.downloadmanager.util.Format.eta(ctx, entity.totalBytes - entity.downloadedBytes, speedBps),
-                                ).joinToString("  \u00B7  "),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    if (status == DownloadStatus.FAILED || status == DownloadStatus.AUTH_REQUIRED) {
-                        Text(
-                            text = entity.errorMessage ?: "",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    } else if (status == DownloadStatus.PAUSED &&
-                        entity.errorCode == com.arc.downloadmanager.engine.DownloadError.NETWORK_UNAVAILABLE.name
-                    ) {
-                        // Auto-resume is off and the connection dropped: explain why it paused.
-                        Text(
-                            text = androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.error_network),
+                                buildString {
+                                    append(Format.bytes(entity.downloadedBytes))
+                                    if (entity.totalBytes > 0) {
+                                        append(" / ")
+                                        append(Format.bytes(entity.totalBytes))
+                                        if (percent >= 0) append("  \u00B7  $percent%")
+                                    }
+                                },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                         )
+                        if (!compact && active) {
+                            val ctx = androidx.compose.ui.platform.LocalContext.current
+                            Text(
+                                text =
+                                    listOfNotNull(
+                                        com.arc.downloadmanager.util.Format.speed(ctx, speedBps),
+                                        com.arc.downloadmanager.util.Format.eta(ctx, entity.totalBytes - entity.downloadedBytes, speedBps),
+                                    ).joinToString("  \u00B7  "),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        if (status == DownloadStatus.FAILED || status == DownloadStatus.AUTH_REQUIRED) {
+                            Text(
+                                text = entity.errorMessage ?: "",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        } else if (status == DownloadStatus.PAUSED &&
+                            entity.errorCode == com.arc.downloadmanager.engine.DownloadError.NETWORK_UNAVAILABLE.name
+                        ) {
+                            // Auto-resume is off and the connection dropped: explain why it paused.
+                            Text(
+                                text = androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.error_network),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                 }
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    StatusPill(status, entity.errorCode)
-                    Row {
-                        if (onArchive != null && !inSelectionMode) {
-                            IconButton(onClick = onArchive) {
-                                Icon(
-                                    if (entity.archivedAt == null) Icons.Outlined.Inventory2 else Icons.Outlined.Unarchive,
-                                    contentDescription =
-                                        androidx.compose.ui.res.stringResource(
-                                            if (entity.archivedAt == null) {
-                                                com.arc.downloadmanager.R.string.action_archive
-                                            } else {
-                                                com.arc.downloadmanager.R.string.action_unarchive
-                                            },
-                                        ),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                if (minimal) {
+                    // One compact status readout instead of pill + action buttons; the CONFLICT
+                    // resolver stays one tap away because nothing else can resolve it.
+                    if (status == DownloadStatus.CONFLICT) {
+                        val busy = pendingAction == TaskActions.RESOLVE
+                        ActionIconButton(
+                            busy = busy,
+                            busyTint = MaterialTheme.colorScheme.primary,
+                            icon = Icons.Outlined.Edit,
+                            contentDescription =
+                                androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_resolve),
+                            tint = MaterialTheme.colorScheme.primary,
+                            onClick = { onResolve?.invoke() },
+                        )
+                    } else if (inSelectionMode) {
+                        // Selection mode: the leading check icon already communicates state.
+                    } else {
+                        Text(
+                            text =
+                                if (percent >= 0) {
+                                    "$percent%"
+                                } else {
+                                    androidx.compose.ui.res.stringResource(statusLabelRes(status, entity.errorCode))
+                                },
+                            style = MaterialTheme.typography.labelMedium,
+                            color =
+                                if (active) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    statusAccent(status)
+                                },
+                            maxLines = 1,
+                        )
+                    }
+                } else {
+                    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        StatusPill(status, entity.errorCode)
+                        Row {
+                            if (onArchive != null && !inSelectionMode) {
+                                IconButton(onClick = onArchive) {
+                                    Icon(
+                                        if (entity.archivedAt == null) Icons.Outlined.Inventory2 else Icons.Outlined.Unarchive,
+                                        contentDescription =
+                                            androidx.compose.ui.res.stringResource(
+                                                if (entity.archivedAt == null) {
+                                                    com.arc.downloadmanager.R.string.action_archive
+                                                } else {
+                                                    com.arc.downloadmanager.R.string.action_unarchive
+                                                },
+                                            ),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
-                        }
-                        when {
-                            active || status == DownloadStatus.PAUSING -> {
-                                val busy = pendingAction == TaskActions.PAUSE || status == DownloadStatus.PAUSING
+                            when {
+                                active || status == DownloadStatus.PAUSING -> {
+                                    val busy = pendingAction == TaskActions.PAUSE || status == DownloadStatus.PAUSING
+                                    ActionIconButton(
+                                        busy = busy,
+                                        busyTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        icon = Icons.Outlined.PauseCircle,
+                                        contentDescription =
+                                            androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_pause),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        onClick = onPauseResume,
+                                    )
+                                }
+                                status == DownloadStatus.PAUSED || status == DownloadStatus.WAITING_NETWORK ||
+                                    status == DownloadStatus.WAITING_STORAGE || status == DownloadStatus.WAITING_SCHEDULED -> {
+                                    val busy = pendingAction == TaskActions.RESUME
+                                    ActionIconButton(
+                                        busy = busy,
+                                        busyTint = MaterialTheme.colorScheme.primary,
+                                        icon = Icons.Outlined.PlayCircle,
+                                        contentDescription =
+                                            androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_resume),
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        onClick = onPauseResume,
+                                    )
+                                }
+                                status == DownloadStatus.CONFLICT -> {
+                                    val busy = pendingAction == TaskActions.RESOLVE
+                                    ActionIconButton(
+                                        busy = busy,
+                                        busyTint = MaterialTheme.colorScheme.primary,
+                                        icon = Icons.Outlined.Edit,
+                                        contentDescription =
+                                            androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_resolve),
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        onClick = { onResolve?.invoke() },
+                                    )
+                                }
+                                status.isTerminal || status == DownloadStatus.AUTH_REQUIRED -> {
+                                    val busy = pendingAction == TaskActions.RETRY
+                                    ActionIconButton(
+                                        busy = busy,
+                                        busyTint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        icon = Icons.Outlined.Refresh,
+                                        contentDescription =
+                                            androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_retry),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        onClick = onRetry,
+                                    )
+                                }
+                            }
+                            if (!status.isTerminal || status == DownloadStatus.CANCELED) {
                                 ActionIconButton(
-                                    busy = busy,
+                                    busy = pendingAction == TaskActions.CANCEL,
                                     busyTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    icon = Icons.Outlined.PauseCircle,
+                                    icon = Icons.Outlined.Close,
                                     contentDescription =
-                                        androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_pause),
+                                        androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_cancel),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    onClick = onPauseResume,
+                                    onClick = onCancel,
                                 )
                             }
-                            status == DownloadStatus.PAUSED || status == DownloadStatus.WAITING_NETWORK ||
-                                status == DownloadStatus.WAITING_STORAGE || status == DownloadStatus.WAITING_SCHEDULED -> {
-                                val busy = pendingAction == TaskActions.RESUME
-                                ActionIconButton(
-                                    busy = busy,
-                                    busyTint = MaterialTheme.colorScheme.primary,
-                                    icon = Icons.Outlined.PlayCircle,
-                                    contentDescription =
-                                        androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_resume),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    onClick = onPauseResume,
-                                )
-                            }
-                            status == DownloadStatus.CONFLICT -> {
-                                val busy = pendingAction == TaskActions.RESOLVE
-                                ActionIconButton(
-                                    busy = busy,
-                                    busyTint = MaterialTheme.colorScheme.primary,
-                                    icon = Icons.Outlined.Edit,
-                                    contentDescription =
-                                        androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_resolve),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    onClick = { onResolve?.invoke() },
-                                )
-                            }
-                            status.isTerminal || status == DownloadStatus.AUTH_REQUIRED -> {
-                                val busy = pendingAction == TaskActions.RETRY
-                                ActionIconButton(
-                                    busy = busy,
-                                    busyTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    icon = Icons.Outlined.Refresh,
-                                    contentDescription =
-                                        androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_retry),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    onClick = onRetry,
-                                )
-                            }
-                        }
-                        if (!status.isTerminal || status == DownloadStatus.CANCELED) {
-                            ActionIconButton(
-                                busy = pendingAction == TaskActions.CANCEL,
-                                busyTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                icon = Icons.Outlined.Close,
-                                contentDescription =
-                                    androidx.compose.ui.res.stringResource(com.arc.downloadmanager.R.string.action_cancel),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                onClick = onCancel,
-                            )
                         }
                     }
                 }
@@ -376,15 +441,17 @@ fun DownloadRow(
                         status == DownloadStatus.COMPLETED -> accent
                         else -> accent
                     }
+                val barHeight = if (minimal) 3.dp else 6.dp
+                val barTop = if (minimal) 4.dp else 8.dp
                 if (percent >= 0) {
                     // Custom gradient bar — accent fading toward its lighter edge.
                     Box(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(top = 8.dp)
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp))
+                                .padding(top = barTop)
+                                .height(barHeight)
+                                .clip(RoundedCornerShape(barHeight / 2))
                                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)),
                     ) {
                         Box(
@@ -392,7 +459,7 @@ fun DownloadRow(
                                 Modifier
                                     .fillMaxWidth(animated.coerceIn(0.02f, 1f))
                                     .fillMaxHeight()
-                                    .clip(RoundedCornerShape(3.dp))
+                                    .clip(RoundedCornerShape(barHeight / 2))
                                     .background(Brush.horizontalGradient(listOf(progressColor, progressColor.copy(alpha = 0.7f)))),
                         )
                     }
@@ -401,9 +468,9 @@ fun DownloadRow(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .padding(top = 8.dp)
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
+                                .padding(top = barTop)
+                                .height(barHeight)
+                                .clip(RoundedCornerShape(barHeight / 2)),
                         color = progressColor,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
                         strokeCap = StrokeCap.Round,

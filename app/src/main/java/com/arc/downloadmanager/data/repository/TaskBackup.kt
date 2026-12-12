@@ -3,6 +3,7 @@ package com.arc.downloadmanager.data.repository
 import com.arc.downloadmanager.domain.model.DownloadRequest
 import com.arc.downloadmanager.domain.model.DownloadSource
 import com.arc.downloadmanager.domain.model.Priority
+import com.arc.downloadmanager.domain.model.TaskWifiPolicy
 import com.arc.downloadmanager.engine.store.DownloadStore
 import org.json.JSONArray
 import org.json.JSONObject
@@ -37,6 +38,7 @@ class TaskBackup
                         put("filename", task.filename)
                         put("priority", task.priority.value)
                         put("wifiOnly", task.wifiOnly)
+                        task.wifiPolicy?.let { put("wifiPolicy", it.name) }
                         task.referer?.let { put("referer", it) }
                         task.userAgent?.let { put("userAgent", it) }
                     },
@@ -77,6 +79,9 @@ class TaskBackup
                                 filename = obj.optString("filename").takeIf { it.isNotBlank() },
                                 priority = Priority.fromValue(obj.optInt("priority", Priority.NORMAL.value)),
                                 wifiOnly = obj.optBoolean("wifiOnly").takeIf { it },
+                                wifiPolicy =
+                                    obj.optString("wifiPolicy").takeIf { it.isNotBlank() }
+                                        ?.let { runCatching { TaskWifiPolicy.valueOf(it) }.getOrNull() },
                                 referer = obj.optString("referer").takeIf { it.isNotBlank() },
                                 userAgent = obj.optString("userAgent").takeIf { it.isNotBlank() },
                                 source = DownloadSource.MANUAL,
